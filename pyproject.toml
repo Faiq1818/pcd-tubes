@@ -7,7 +7,10 @@ authors = [
     { name = "faiq1818", email = "ghozyerlanggafaiq@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.4",
+    "opencv-python>=5.0.0.93",
+]
 
 [project.scripts]
 visioner = "visioner:main"
