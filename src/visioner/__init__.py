@@ -11,42 +11,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-
-def denoise(img: np.ndarray, strength: float = 10.0) -> np.ndarray:
-    """Hilangkan noise dengan Non-Local Means (warna atau grayscale)."""
-    if img.ndim == 3:
-        return cv2.fastNlMeansDenoisingColored(img, None, strength, strength, 7, 21)
-    return cv2.fastNlMeansDenoising(img, None, strength, 7, 21)
-
-
-def equalize(img: np.ndarray, clip_limit: float = 2.0, tile: int = 8) -> np.ndarray:
-    """Histogram equalization adaptif (CLAHE).
-
-    Gambar berwarna hanya diproses di kanal luminance (LAB) agar warna tidak bergeser.
-    """
-    clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=(tile, tile))
-    if img.ndim == 2:
-        return clahe.apply(img)
-    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
-    l, a, b = cv2.split(lab)
-    return cv2.cvtColor(cv2.merge((clahe.apply(l), a, b)), cv2.COLOR_LAB2BGR)
-
-
-def auto_gamma(img: np.ndarray, target: float = 127.0) -> np.ndarray:
-    """Cerahkan gambar gelap dengan koreksi gamma otomatis (lookup table numpy)."""
-    gray = img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    mean = float(np.clip(gray.mean(), 1.0, 254.0))
-    if mean >= target:
-        return img
-    gamma = np.log(target / 255.0) / np.log(mean / 255.0)
-    lut = (np.linspace(0, 1, 256) ** gamma * 255).astype(np.uint8)
-    return cv2.LUT(img, lut)
-
-
-def sharpen(img: np.ndarray, amount: float = 1.5, sigma: float = 1.5) -> np.ndarray:
-    """Pertajam dengan unsharp mask: img + amount * (img - blur)."""
-    blur = cv2.GaussianBlur(img, (0, 0), sigma)
-    return cv2.addWeighted(img, 1.0 + amount, blur, -amount, 0)
+from visioner.utils.auto_gamma import auto_gamma
+from visioner.utils.denoise import denoise
+from visioner.utils.equalize import equalize
+from visioner.utils.sharpen import sharpen
 
 
 def enhance(img: np.ndarray) -> dict[str, np.ndarray]:

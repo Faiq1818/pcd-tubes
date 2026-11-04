@@ -1,16 +1,14 @@
-"""Visualisasi Streamlit untuk peningkatan kualitas foto dokumen.
-
-Jalankan: uv run streamlit run src/visioner/app.py
-"""
-
 import cv2
 import numpy as np
 import streamlit as st
 
-from visioner import auto_gamma, denoise, equalize, sharpen
+from visioner.utils.auto_gamma import auto_gamma
+from visioner.utils.denoise import denoise
+from visioner.utils.equalize import equalize
+from visioner.utils.sharpen import sharpen
 
 st.set_page_config(page_title="Visioner", layout="wide")
-st.title("Peningkatan Kualitas Foto Dokumen")
+st.title("Peningkatan Kualitas Foto Dokumen Tubes")
 
 with st.sidebar:
     st.header("Parameter")
