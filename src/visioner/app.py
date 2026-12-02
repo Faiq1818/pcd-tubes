@@ -3,8 +3,8 @@ import numpy as np
 import streamlit as st
 
 from visioner.evaluation.views import (
-    render_batch_evaluation_tab,
     render_degradation_tab,
+    render_evaluation_tab,
 )
 from visioner.pipeline import STAGES, run_pipeline
 from visioner.ui import render_stage_controls, show
@@ -18,8 +18,8 @@ active_keys = [k for k in order if state[k]["enabled"]]
 tab_demo, tab_eval, tab_degrade = st.tabs(
     [
         "Demo Pipeline",
-        "Evaluasi & Ablasi",
-        "Generator Degradasi Dataset",
+        "Evaluasi",
+        "Generator Degradasi",
     ]
 )
 
@@ -78,7 +78,7 @@ with tab_demo:
                 )
 
 with tab_eval:
-    render_batch_evaluation_tab(state)
+    render_evaluation_tab(order, state)
 
 with tab_degrade:
     render_degradation_tab()

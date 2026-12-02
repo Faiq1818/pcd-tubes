@@ -36,21 +36,23 @@ def render_stage_controls() -> tuple[list[str], dict[str, StageState]]:
                 help=stage["help"],
             )
             header[1].button(
-                "Naik",
+                "↑",
                 key=f"{key}_up",
+                help="Naikkan urutan tahap",
                 disabled=idx == 0,
                 on_click=move_stage,
                 args=(key, -1),
             )
             header[2].button(
-                "Turun",
+                "↓",
                 key=f"{key}_down",
+                help="Turunkan urutan tahap",
                 disabled=idx == len(order) - 1,
                 on_click=move_stage,
                 args=(key, 1),
             )
             args = [
-                st.sidebar.slider(
+                st.slider(
                     name,
                     min_value=min_v,
                     max_value=max_v,
@@ -61,6 +63,8 @@ def render_stage_controls() -> tuple[list[str], dict[str, StageState]]:
                 )
                 for (name, min_v, max_v, default_v, step_v) in stage["params"]
             ]
+        if idx < len(order) - 1:
+            st.sidebar.divider()
         state[key] = {"enabled": enabled, "args": args}
     return order, state
 

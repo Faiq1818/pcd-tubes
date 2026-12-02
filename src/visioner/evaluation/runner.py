@@ -1,4 +1,3 @@
-import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,12 +14,17 @@ from visioner.evaluation.metrics import (
     run_ocr,
 )
 from visioner.evaluation.report import (
-    build_markdown_report,
     render_comparison_png,
     rows_to_csv_text,
 )
-from visioner.pipeline import DEFAULT_ORDER, STAGES, StageState
-from visioner.utils.baseline import global_equalize
+from visioner.pipeline import STAGES, StageState
+
+STAGE_SHORT_NAMES: dict[str, str] = {
+    "gamma": "Gamma",
+    "denoise": "Denoise",
+    "equalize": "CLAHE",
+    "sharpen": "Sharpen",
+}
 
 
 @dataclass(frozen=True)
@@ -32,94 +36,44 @@ class DatasetSample:
 
 
 @dataclass(frozen=True)
-class Scenario:
-    key: str
-    label: str
-    stages: tuple[str, ...] | None = None
-    fn: Callable[[np.ndarray], np.ndarray] | None = None
-
-
-@dataclass(frozen=True)
 class EvaluationResult:
-    per_image_rows: list[dict[str, object]]
-    summary_csv: str
-    per_image_csv: str
-    report_md: str
-    visuals: dict[str, bytes]
+    image_name: str
+    pipeline_label: str
+    rows: list[dict[str, object]]
+    csv_text: str
+    visual_name: str | None = None
+    visual_png: bytes | None = None
 
 
-def build_scenarios() -> list[Scenario]:
-    """Daftar lengkap skenario: Input Asli, Baseline GHE, Full Pipeline, dan Ablasi."""
-    return [
-        Scenario("raw", "Input Asli (Tanpa Proses)", stages=()),
-        Scenario(
-            "baseline_ghe",
-            "Baseline: Global Histogram Equalization (GHE)",
-            fn=global_equalize,
-        ),
-        Scenario(
-            "full_pipeline",
-            "Full Pipeline (Gamma -> Denoise -> CLAHE -> Sharpen)",
-            stages=tuple(DEFAULT_ORDER),
-        ),
-        Scenario(
-            "ablation_no_gamma",
-            "Ablasi: Tanpa Gamma",
-            stages=tuple(k for k in DEFAULT_ORDER if k != "gamma"),
-        ),
-        Scenario(
-            "ablation_no_denoise",
-            "Ablasi: Tanpa Denoise (NLM)",
-            stages=tuple(k for k in DEFAULT_ORDER if k != "denoise"),
-        ),
-        Scenario(
-            "ablation_no_equalize",
-            "Ablasi: Tanpa CLAHE",
-            stages=tuple(k for k in DEFAULT_ORDER if k != "equalize"),
-        ),
-        Scenario(
-            "ablation_no_sharpen",
-            "Ablasi: Tanpa Sharpen",
-            stages=tuple(k for k in DEFAULT_ORDER if k != "sharpen"),
-        ),
-        Scenario(
-            "ablation_clahe_before_denoise",
-            "Ablasi Urutan: CLAHE sebelum Denoise",
-            stages=("gamma", "equalize", "denoise", "sharpen"),
-        ),
+def format_pipeline_label(order: list[str], state: dict[str, StageState]) -> str:
+    """Bangun label urutan tahap aktif sesuai pilihan sidebar."""
+    active = [
+        STAGE_SHORT_NAMES.get(key, key) for key in order if state[key]["enabled"]
     ]
+    return " -> ".join(active) if active else "Tanpa tahap aktif"
 
 
-def _run_scenario_cached(
+def _run_custom_pipeline(
     img: np.ndarray,
-    scenario: Scenario,
-    stage_cache: dict[tuple[str, ...], tuple[np.ndarray, float]],
+    order: list[str],
     state: dict[str, StageState],
 ) -> tuple[np.ndarray, float]:
-    """Jalankan skenario dengan cache prefix tahap agar denoise tidak dihitung ulang."""
-    if scenario.fn is not None:
-        t0 = time.perf_counter()
-        out = scenario.fn(img)
-        return out, (time.perf_counter() - t0) * 1000.0
-
-    stages = scenario.stages or ()
-    if not stages:
-        return img.copy(), 0.0
-
-    prefix: list[str] = []
+    """Jalankan 1 pipeline sesuai urutan, checkbox, dan slider dari sidebar."""
     current = img
     total_ms = 0.0
-    for key in stages:
-        prefix.append(key)
-        cache_key = tuple(prefix)
-        if cache_key in stage_cache:
-            current, step_ms = stage_cache[cache_key]
-        else:
-            t0 = time.perf_counter()
-            current = STAGES[key]["fn"](current, *state[key]["args"])
-            step_ms = (time.perf_counter() - t0) * 1000.0
-            stage_cache[cache_key] = (current, step_ms)
-        total_ms += step_ms
+    ran_any = False
+
+    for key in order:
+        stage_state = state[key]
+        if not stage_state["enabled"]:
+            continue
+        t0 = time.perf_counter()
+        current = STAGES[key]["fn"](current, *stage_state["args"])
+        total_ms += (time.perf_counter() - t0) * 1000.0
+        ran_any = True
+
+    if not ran_any:
+        return img.copy(), 0.0
     return current, total_ms
 
 
@@ -136,16 +90,48 @@ def _resize_max_dim(img: np.ndarray, max_dim: int | None) -> np.ndarray:
     )
 
 
-def _mean_std(values: list[float]) -> tuple[float | None, float | None]:
-    finite = [v for v in values if v is not None and math.isfinite(v)]
-    if not finite:
-        return None, None
-    arr = np.asarray(finite, dtype=np.float64)
-    return float(arr.mean()), float(arr.std(ddof=0))
+def _measure_image(
+    img: np.ndarray,
+    clean_img: np.ndarray | None,
+    gt_text: str | None,
+    ocr_enabled: bool,
+    lang: str,
+    psm: int,
+    lowercase_cer: bool,
+) -> tuple[float | None, float | None, float | None, str]:
+    psnr_val: float | None = None
+    ssim_val: float | None = None
+    if clean_img is not None and clean_img.shape == img.shape:
+        psnr_val = compute_psnr(clean_img, img)
+        ssim_val = compute_ssim(clean_img, img)
+
+    cer_val: float | None = None
+    ocr_text = ""
+    if ocr_enabled and gt_text:
+        ocr_text = run_ocr(img, lang=lang, psm=psm)
+        cer_val = compute_cer(gt_text, ocr_text, lowercase=lowercase_cer)
+
+    return psnr_val, ssim_val, cer_val, ocr_text
 
 
-def evaluate_samples(
-    samples: list[DatasetSample],
+def _metric_subtitle(
+    psnr_val: float | None,
+    ssim_val: float | None,
+    cer_val: float | None,
+) -> str:
+    parts = []
+    if psnr_val is not None:
+        parts.append(f"PSNR:{psnr_val:.2f}")
+    if ssim_val is not None:
+        parts.append(f"SSIM:{ssim_val:.3f}")
+    if cer_val is not None:
+        parts.append(f"CER:{cer_val * 100:.1f}%")
+    return " | ".join(parts)
+
+
+def evaluate_sample(
+    sample: DatasetSample,
+    order: list[str],
     state: dict[str, StageState],
     lang: str = "eng",
     psm: int = 6,
@@ -155,143 +141,76 @@ def evaluate_samples(
     max_dim: int | None = None,
     on_progress: Callable[[int, int, str], None] | None = None,
 ) -> EvaluationResult:
-    """Jalankan evaluasi PSNR, SSIM, dan CER sepenuhnya di RAM (tanpa menulis disk)."""
-    if not samples:
-        raise ValueError("Daftar sampel uji kosong.")
+    """Jalankan evaluasi PSNR, SSIM, dan CER untuk Tanpa Pipeline vs Pipeline Sidebar."""
+    degraded = _resize_max_dim(sample.degraded, max_dim)
+    clean_img = (
+        _resize_max_dim(sample.clean, max_dim) if sample.clean is not None else None
+    )
+    gt_text = sample.gt_text.strip() if sample.gt_text else None
+    ocr_enabled = not skip_ocr and bool(gt_text) and is_tesseract_available()
+    pipeline_label = format_pipeline_label(order, state)
 
-    has_any_gt = any(s.gt_text for s in samples)
-    ocr_enabled = not skip_ocr and has_any_gt and is_tesseract_available()
+    if on_progress is not None:
+        on_progress(0, 2, "Mengevaluasi Input Asli (Tanpa Pipeline)...")
 
-    scenarios = build_scenarios()
+    raw_psnr, raw_ssim, raw_cer, raw_ocr = _measure_image(
+        degraded, clean_img, gt_text, ocr_enabled, lang, psm, lowercase_cer
+    )
+    raw_row: dict[str, object] = {
+        "image": sample.name,
+        "pipeline": "Tanpa Pipeline (Input Asli)",
+        "psnr": raw_psnr,
+        "ssim": raw_ssim,
+        "cer": raw_cer,
+        "runtime_ms": 0.0,
+        "ocr_preview": raw_ocr[:120].replace("\n", " "),
+    }
 
-    per_image_rows: list[dict[str, object]] = []
-    visuals: dict[str, bytes] = {}
-    total_steps = len(samples) * len(scenarios)
-    done_steps = 0
+    if on_progress is not None:
+        on_progress(1, 2, f"Mengevaluasi pipeline ({pipeline_label})...")
 
-    for sample in samples:
-        degraded = _resize_max_dim(sample.degraded, max_dim)
-        clean_img = (
-            _resize_max_dim(sample.clean, max_dim) if sample.clean is not None else None
-        )
-        gt_text = sample.gt_text.strip() if sample.gt_text else None
+    processed, elapsed_ms = _run_custom_pipeline(degraded, order, state)
+    pipe_psnr, pipe_ssim, pipe_cer, pipe_ocr = _measure_image(
+        processed, clean_img, gt_text, ocr_enabled, lang, psm, lowercase_cer
+    )
+    pipe_row: dict[str, object] = {
+        "image": sample.name,
+        "pipeline": pipeline_label,
+        "psnr": pipe_psnr,
+        "ssim": pipe_ssim,
+        "cer": pipe_cer,
+        "runtime_ms": round(elapsed_ms, 2),
+        "ocr_preview": pipe_ocr[:120].replace("\n", " "),
+    }
 
-        stage_cache: dict[tuple[str, ...], tuple[np.ndarray, float]] = {}
-        visual_panels: list[tuple[str, str, np.ndarray]] = []
+    rows = [raw_row, pipe_row]
 
-        for sc in scenarios:
-            if on_progress is not None:
-                on_progress(done_steps, total_steps, f"{sample.name} — {sc.label}")
+    visual_name: str | None = None
+    visual_png: bytes | None = None
+    if include_visuals:
+        visual_panels: list[tuple[str, str, np.ndarray]] = [
+            ("Input Asli", _metric_subtitle(raw_psnr, raw_ssim, raw_cer), degraded),
+            (
+                "Hasil Pipeline",
+                _metric_subtitle(pipe_psnr, pipe_ssim, pipe_cer),
+                processed,
+            ),
+        ]
+        if clean_img is not None:
+            visual_panels.append(("Referensi (Clean GT)", "Ground Truth", clean_img))
 
-            processed, elapsed_ms = _run_scenario_cached(
-                degraded, sc, stage_cache, state
-            )
+        stem = Path(sample.name).stem
+        visual_name = f"{stem}_comparison.png"
+        visual_png = render_comparison_png(visual_panels)
 
-            psnr_val: float | None = None
-            ssim_val: float | None = None
-            if clean_img is not None and clean_img.shape == processed.shape:
-                psnr_val = compute_psnr(clean_img, processed)
-                ssim_val = compute_ssim(clean_img, processed)
-
-            cer_val: float | None = None
-            ocr_text = ""
-            if ocr_enabled and gt_text:
-                ocr_text = run_ocr(processed, lang=lang, psm=psm)
-                cer_val = compute_cer(gt_text, ocr_text, lowercase=lowercase_cer)
-
-            done_steps += 1
-            if on_progress is not None:
-                on_progress(done_steps, total_steps, f"{sample.name} — {sc.label}")
-
-            per_image_rows.append(
-                {
-                    "image": sample.name,
-                    "scenario": sc.key,
-                    "label": sc.label,
-                    "psnr": psnr_val,
-                    "ssim": ssim_val,
-                    "cer": cer_val,
-                    "runtime_ms": round(elapsed_ms, 2),
-                    "ocr_preview": ocr_text[:120].replace("\n", " "),
-                }
-            )
-
-            if include_visuals and sc.key in {"raw", "baseline_ghe", "full_pipeline"}:
-                parts = []
-                if psnr_val is not None:
-                    parts.append(f"PSNR:{psnr_val:.2f}")
-                if ssim_val is not None:
-                    parts.append(f"SSIM:{ssim_val:.3f}")
-                if cer_val is not None:
-                    parts.append(f"CER:{cer_val * 100:.1f}%")
-                short_title = {
-                    "raw": "Input Asli",
-                    "baseline_ghe": "Baseline (GHE)",
-                    "full_pipeline": "Full Pipeline",
-                }[sc.key]
-                visual_panels.append((short_title, " | ".join(parts), processed))
-
-        if include_visuals and visual_panels:
-            if clean_img is not None:
-                visual_panels.append(("Referensi (Clean GT)", "Ground Truth", clean_img))
-            stem = Path(sample.name).stem
-            visuals[f"{stem}_comparison.png"] = render_comparison_png(visual_panels)
-
-    summary_rows: list[dict[str, object]] = []
-    by_scenario: dict[str, list[dict[str, object]]] = {s.key: [] for s in scenarios}
-    for row in per_image_rows:
-        by_scenario[str(row["scenario"])].append(row)
-
-    for sc in scenarios:
-        rows = by_scenario[sc.key]
-        psnr_mean, psnr_std = _mean_std(
-            [float(r["psnr"]) for r in rows if r["psnr"] is not None]
-        )
-        ssim_mean, ssim_std = _mean_std(
-            [float(r["ssim"]) for r in rows if r["ssim"] is not None]
-        )
-        cer_mean, cer_std = _mean_std(
-            [float(r["cer"]) for r in rows if r["cer"] is not None]
-        )
-        rt_mean, _ = _mean_std([float(r["runtime_ms"]) for r in rows])
-
-        summary_rows.append(
-            {
-                "scenario": sc.key,
-                "label": sc.label,
-                "n_images": len(rows),
-                "psnr_mean": psnr_mean,
-                "psnr_std": psnr_std,
-                "ssim_mean": ssim_mean,
-                "ssim_std": ssim_std,
-                "cer_mean": cer_mean,
-                "cer_std": cer_std,
-                "runtime_ms_mean": rt_mean,
-            }
-        )
-
-    ghe_row = next(r for r in summary_rows if r["scenario"] == "baseline_ghe")
-    for row in summary_rows:
-        row["delta_psnr_vs_ghe"] = (
-            float(row["psnr_mean"]) - float(ghe_row["psnr_mean"])
-            if row["psnr_mean"] is not None and ghe_row["psnr_mean"] is not None
-            else None
-        )
-        row["delta_ssim_vs_ghe"] = (
-            float(row["ssim_mean"]) - float(ghe_row["ssim_mean"])
-            if row["ssim_mean"] is not None and ghe_row["ssim_mean"] is not None
-            else None
-        )
-        row["delta_cer_vs_ghe"] = (
-            float(row["cer_mean"]) - float(ghe_row["cer_mean"])
-            if row["cer_mean"] is not None and ghe_row["cer_mean"] is not None
-            else None
-        )
+    if on_progress is not None:
+        on_progress(2, 2, "Evaluasi selesai!")
 
     return EvaluationResult(
-        per_image_rows=per_image_rows,
-        summary_csv=rows_to_csv_text(summary_rows),
-        per_image_csv=rows_to_csv_text(per_image_rows),
-        report_md=build_markdown_report(summary_rows, per_image_rows),
-        visuals=visuals,
+        image_name=sample.name,
+        pipeline_label=pipeline_label,
+        rows=rows,
+        csv_text=rows_to_csv_text(rows),
+        visual_name=visual_name,
+        visual_png=visual_png,
     )

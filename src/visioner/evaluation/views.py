@@ -1,4 +1,5 @@
 import io
+import math
 import zipfile
 from pathlib import Path
 from typing import cast
@@ -16,7 +17,8 @@ from visioner.evaluation.metrics import is_tesseract_available
 from visioner.evaluation.runner import (
     DatasetSample,
     EvaluationResult,
-    evaluate_samples,
+    evaluate_sample,
+    format_pipeline_label,
 )
 from visioner.pipeline import StageState
 from visioner.ui import show
@@ -36,193 +38,148 @@ def _encode_png(img: np.ndarray) -> bytes:
 def _pack_results_zip(result: EvaluationResult) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("summary.csv", result.summary_csv)
-        zf.writestr("per_image.csv", result.per_image_csv)
-        zf.writestr("report.md", result.report_md)
-        for fname, png_bytes in result.visuals.items():
-            zf.writestr(f"visuals/{fname}", png_bytes)
+        zf.writestr("hasil_evaluasi.csv", result.csv_text)
+        if result.visual_name and result.visual_png is not None:
+            zf.writestr(result.visual_name, result.visual_png)
     return buf.getvalue()
 
 
-def _pack_samples_zip(samples: list[DatasetSample]) -> bytes:
+def _pack_sample_zip(sample: DatasetSample) -> bytes:
     buf = io.BytesIO()
+    stem = Path(sample.name).stem
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for s in samples:
-            stem = Path(s.name).stem
-            zf.writestr(f"degraded/{stem}.png", _encode_png(s.degraded))
-            if s.clean is not None:
-                zf.writestr(f"clean/{stem}.png", _encode_png(s.clean))
-            if s.gt_text:
-                zf.writestr(f"ground_truth/{stem}.txt", s.gt_text)
+        zf.writestr(f"degraded/{stem}.png", _encode_png(sample.degraded))
+        if sample.clean is not None:
+            zf.writestr(f"clean/{stem}.png", _encode_png(sample.clean))
+        if sample.gt_text:
+            zf.writestr(f"ground_truth/{stem}.txt", sample.gt_text)
     return buf.getvalue()
 
 
-def _match_files[T](
-    primary_names: list[str],
-    secondary: list[tuple[str, T]],
-) -> tuple[list[tuple[str, T] | None], bool]:
-    """Pasangkan file sekunder ke file utama berdasarkan nama (stem),
-    lalu fallback berdasarkan urutan jika jumlah sisa sama.
-    """
-    matched: list[tuple[str, T] | None] = [None] * len(primary_names)
-    by_stem: dict[str, int] = {
-        Path(name).stem: idx for idx, (name, _) in enumerate(secondary)
-    }
-    used_secondary: set[int] = set()
+def _format_display_row(row: dict[str, object]) -> dict[str, object]:
+    psnr_raw = cast(float | None, row["psnr"])
+    ssim_raw = cast(float | None, row["ssim"])
+    cer_raw = cast(float | None, row["cer"])
+    rt_raw = cast(float, row["runtime_ms"])
 
-    for i, pname in enumerate(primary_names):
-        sec_idx = by_stem.get(Path(pname).stem)
-        if sec_idx is not None and sec_idx not in used_secondary:
-            matched[i] = secondary[sec_idx]
-            used_secondary.add(sec_idx)
-
-    unmatched_primary = [i for i, m in enumerate(matched) if m is None]
-    unused_secondary = [
-        j for j in range(len(secondary)) if j not in used_secondary
-    ]
-
-    if unmatched_primary and len(unmatched_primary) == len(unused_secondary):
-        for i, j in zip(unmatched_primary, unused_secondary, strict=True):
-            matched[i] = secondary[j]
-        return matched, False
-
-    has_unmatched_secondary = bool(unused_secondary)
-    return matched, has_unmatched_secondary
-
-
-def render_batch_evaluation_tab(state: dict[str, StageState]) -> None:
-    """Tab Streamlit evaluasi batch & studi ablasi sepenuhnya di RAM."""
-    st.subheader("Evaluasi Dataset & Studi Ablasi (PSNR, SSIM, CER vs Baseline GHE)")
-    st.caption(
-        "Seluruh proses berjalan di RAM menggunakan parameter slider di sidebar tanpa "
-        "membuat folder/file otomatis di disk. Unduh CSV, laporan Markdown, atau ZIP "
-        "hanya jika diperlukan."
+    psnr_val = (
+        round(psnr_raw, 2)
+        if psnr_raw is not None and math.isfinite(psnr_raw)
+        else psnr_raw
+    )
+    ssim_val = (
+        round(ssim_raw, 4)
+        if ssim_raw is not None and math.isfinite(ssim_raw)
+        else ssim_raw
+    )
+    cer_pct = (
+        round(cer_raw * 100.0, 2)
+        if cer_raw is not None and math.isfinite(cer_raw)
+        else cer_raw
     )
 
-    ram_samples: list[DatasetSample] = st.session_state.get("ram_samples", [])
+    return {
+        "Pipeline": row["pipeline"],
+        "PSNR (dB)": psnr_val,
+        "SSIM": ssim_val,
+        "CER (%)": cer_pct,
+        "Waktu (ms)": round(rt_raw, 2),
+        "Pratinjau OCR": row["ocr_preview"],
+    }
+
+
+def render_evaluation_tab(order: list[str], state: dict[str, StageState]) -> None:
+    """Tab Streamlit evaluasi untuk 1 gambar sesuai pipeline yang dipilih di sidebar."""
+    st.subheader("Evaluasi Pipeline (PSNR, SSIM, CER)")
+    active_pipeline = format_pipeline_label(order, state)
+    st.caption(
+        f"Pipeline aktif dari sidebar: **{active_pipeline}** "
+        "(mengikuti urutan, checkbox, dan slider di sidebar kiri)."
+    )
+
+    ram_sample = cast(DatasetSample | None, st.session_state.get("ram_sample"))
     source_options = ["Upload file dari komputer"]
-    if ram_samples:
+    if ram_sample is not None:
         source_options.insert(
-            0, f"Gunakan dataset dari tab Generator Degradasi ({len(ram_samples)} gambar)"
+            0, f"Gunakan gambar dari tab Generator Degradasi ({ram_sample.name})"
         )
 
     source_mode = (
-        st.radio("Sumber dataset uji", source_options, horizontal=True)
+        st.radio("Sumber gambar uji", source_options, horizontal=True)
         if len(source_options) > 1
         else source_options[0]
     )
 
-    samples_to_eval: list[DatasetSample] = []
+    sample_to_eval: DatasetSample | None = None
 
-    if source_mode.startswith("Gunakan dataset dari tab Generator"):
-        samples_to_eval = ram_samples
+    if ram_sample is not None and source_mode.startswith(
+        "Gunakan gambar dari tab Generator"
+    ):
+        sample_to_eval = ram_sample
         st.info(
-            f"Siap mengevaluasi {len(samples_to_eval)} gambar dari RAM "
-            "(termasuk pasangan referensi bersih & teks ground truth jika tersedia)."
+            f"Siap mengevaluasi `{ram_sample.name}` dari RAM "
+            "(termasuk referensi bersih & teks ground truth jika tersedia)."
         )
     else:
         u1, u2, u3 = st.columns(3)
         with u1:
-            deg_files = st.file_uploader(
-                "Gambar uji / degraded (wajib)",
+            deg_file = st.file_uploader(
+                "Gambar uji / degraded (wajib, 1 gambar)",
                 type=["jpg", "jpeg", "png", "bmp", "webp"],
-                accept_multiple_files=True,
-                key="batch_deg_upload",
+                accept_multiple_files=False,
+                key="eval_deg_upload",
             )
         with u2:
-            clean_files = st.file_uploader(
+            clean_file = st.file_uploader(
                 "Referensi bersih (opsional, untuk PSNR & SSIM)",
                 type=["jpg", "jpeg", "png", "bmp", "webp"],
-                accept_multiple_files=True,
-                key="batch_clean_upload",
+                accept_multiple_files=False,
+                key="eval_clean_upload",
             )
         with u3:
-            gt_files = st.file_uploader(
+            gt_file = st.file_uploader(
                 "Teks ground truth .txt (opsional, untuk CER OCR)",
                 type=["txt"],
-                accept_multiple_files=True,
-                key="batch_gt_upload",
+                accept_multiple_files=False,
+                key="eval_gt_upload",
             )
 
-        decoded_deg: list[tuple[str, np.ndarray]] = []
-        for f in deg_files or []:
-            img_deg = _decode_image_bytes(f.getvalue())
-            if img_deg is not None:
-                decoded_deg.append((f.name, img_deg))
+        img_deg = _decode_image_bytes(deg_file.getvalue()) if deg_file else None
+        img_clean = _decode_image_bytes(clean_file.getvalue()) if clean_file else None
+        gt_txt = (
+            gt_file.getvalue().decode("utf-8", errors="replace") if gt_file else None
+        )
 
-        decoded_clean: list[tuple[str, np.ndarray]] = []
-        for f in clean_files or []:
-            img_c = _decode_image_bytes(f.getvalue())
-            if img_c is not None:
-                decoded_clean.append((f.name, img_c))
+        if deg_file is not None and img_deg is None:
+            st.error("Gagal membaca gambar uji.")
+        if clean_file is not None and img_clean is None:
+            st.error("Gagal membaca gambar referensi bersih.")
 
-        decoded_gt: list[tuple[str, str]] = [
-            (f.name, f.getvalue().decode("utf-8", errors="replace"))
-            for f in (gt_files or [])
-        ]
-
-        deg_names = [name for name, _ in decoded_deg]
-        matched_clean, clean_mismatch = _match_files(deg_names, decoded_clean)
-        matched_gt, gt_mismatch = _match_files(deg_names, decoded_gt)
-
-        pair_preview: list[dict[str, str]] = []
-        size_warnings: list[str] = []
-
-        for (deg_name, img_deg), clean_pair, gt_pair in zip(
-            decoded_deg, matched_clean, matched_gt, strict=True
-        ):
-            clean_name = clean_pair[0] if clean_pair is not None else "-"
-            clean_img = clean_pair[1] if clean_pair is not None else None
-            gt_name = gt_pair[0] if gt_pair is not None else "-"
-            gt_txt = gt_pair[1] if gt_pair is not None else None
-
-            if clean_img is not None and clean_img.shape != img_deg.shape:
-                size_warnings.append(
-                    f"`{deg_name}` ({img_deg.shape[1]}x{img_deg.shape[0]}) vs "
-                    f"`{clean_name}` ({clean_img.shape[1]}x{clean_img.shape[0]})"
+        if img_deg is not None and deg_file is not None:
+            if (
+                img_clean is not None
+                and clean_file is not None
+                and img_clean.shape != img_deg.shape
+            ):
+                st.warning(
+                    "Ukuran piksel berbeda (PSNR & SSIM dilewati): "
+                    f"`{deg_file.name}` ({img_deg.shape[1]}x{img_deg.shape[0]}) vs "
+                    f"`{clean_file.name}` ({img_clean.shape[1]}x{img_clean.shape[0]})"
                 )
 
-            samples_to_eval.append(
-                DatasetSample(
-                    name=deg_name,
-                    degraded=img_deg,
-                    clean=clean_img,
-                    gt_text=gt_txt,
-                )
-            )
-            pair_preview.append(
-                {
-                    "Gambar Uji": deg_name,
-                    "Referensi Bersih": clean_name,
-                    "Ground Truth (.txt)": gt_name,
-                }
-            )
-
-        if pair_preview:
-            with st.expander(f"Pasangan file yang terdeteksi ({len(pair_preview)})"):
-                st.table(pair_preview)
-        if clean_mismatch:
-            st.warning(
-                "Sebagian file referensi bersih tidak dapat dipasangkan karena "
-                "nama file dan jumlah file tidak sama dengan gambar uji."
-            )
-        if gt_mismatch:
-            st.warning(
-                "Sebagian file `.txt` tidak dapat dipasangkan karena "
-                "nama file dan jumlah file tidak sama dengan gambar uji."
-            )
-        if size_warnings:
-            st.warning(
-                "Ukuran piksel berbeda (PSNR & SSIM dilewati untuk pasangan ini): "
-                + ", ".join(size_warnings)
+            sample_to_eval = DatasetSample(
+                name=deg_file.name,
+                degraded=img_deg,
+                clean=img_clean,
+                gt_text=gt_txt,
             )
 
     opt1, opt2 = st.columns(2)
     with opt1:
-        batch_lang = st.text_input(
-            "Bahasa Tesseract OCR", value="eng", key="batch_ocr_lang"
+        ocr_lang = st.text_input(
+            "Bahasa Tesseract OCR", value="eng", key="eval_ocr_lang"
         )
-        batch_psm = st.number_input("Tesseract PSM", min_value=1, max_value=13, value=6)
+        ocr_psm = st.number_input("Tesseract PSM", min_value=1, max_value=13, value=6)
         max_dim_opt = st.number_input(
             "Batas sisi terpanjang gambar (0 = resolusi asli)",
             min_value=0,
@@ -231,7 +188,7 @@ def render_batch_evaluation_tab(state: dict[str, StageState]) -> None:
             step=200,
         )
     with opt2:
-        batch_lowercase = st.checkbox(
+        lowercase_cer = st.checkbox(
             "Abai huruf besar/kecil saat hitung CER", value=False
         )
         skip_ocr = st.checkbox("Lewati OCR (hanya hitung PSNR & SSIM)", value=False)
@@ -247,25 +204,25 @@ def render_batch_evaluation_tab(state: dict[str, StageState]) -> None:
         )
 
     if st.button(
-        "Jalankan Evaluasi & Ablasi",
+        "Jalankan Evaluasi",
         type="primary",
-        disabled=not samples_to_eval,
+        disabled=sample_to_eval is None,
     ):
+        assert sample_to_eval is not None
         progress_bar = st.progress(0.0, text="Memulai evaluasi...")
 
         def _update_progress(done: int, total: int, msg: str) -> None:
             ratio = done / total if total > 0 else 1.0
-            progress_bar.progress(
-                min(max(ratio, 0.0), 1.0), text=f"({done}/{total}) {msg}"
-            )
+            progress_bar.progress(min(max(ratio, 0.0), 1.0), text=msg)
 
         try:
-            eval_result = evaluate_samples(
-                samples=samples_to_eval,
+            eval_result = evaluate_sample(
+                sample=sample_to_eval,
+                order=order,
                 state=state,
-                lang=batch_lang,
-                psm=int(batch_psm),
-                lowercase_cer=batch_lowercase,
+                lang=ocr_lang,
+                psm=int(ocr_psm),
+                lowercase_cer=lowercase_cer,
                 skip_ocr=skip_ocr,
                 include_visuals=include_visuals,
                 max_dim=int(max_dim_opt) if max_dim_opt > 0 else None,
@@ -279,85 +236,77 @@ def render_batch_evaluation_tab(state: dict[str, StageState]) -> None:
 
     result = cast(EvaluationResult | None, st.session_state.get("eval_result"))
     if result is not None:
-        st.markdown(result.report_md)
+        st.markdown(f"### Hasil Evaluasi — `{result.image_name}`")
+        st.caption(
+            "PSNR (dB) & SSIM lebih tinggi lebih baik; CER (%) lebih rendah lebih baik."
+        )
+        st.dataframe(
+            [_format_display_row(r) for r in result.rows],
+            width="stretch",
+            hide_index=True,
+        )
 
-        dl_cols = st.columns(4)
-        with dl_cols[0]:
-            st.download_button(
-                "Download summary.csv",
-                result.summary_csv.encode("utf-8"),
-                file_name="summary.csv",
-                mime="text/csv",
-                key="dl_summary_csv",
-            )
-        with dl_cols[1]:
-            st.download_button(
-                "Download per_image.csv",
-                result.per_image_csv.encode("utf-8"),
-                file_name="per_image.csv",
-                mime="text/csv",
-                key="dl_per_image_csv",
-            )
-        with dl_cols[2]:
-            st.download_button(
-                "Download report.md",
-                result.report_md.encode("utf-8"),
-                file_name="report.md",
-                mime="text/markdown",
-                key="dl_report_md",
-            )
-        with dl_cols[3]:
-            st.download_button(
-                "Download semua (.zip)",
-                _pack_results_zip(result),
-                file_name="evaluation_results.zip",
-                mime="application/zip",
-                key="dl_all_zip",
-            )
-
-        with st.expander("Detail hasil per gambar"):
-            st.dataframe(result.per_image_rows, width="stretch")
-
-        if result.visuals:
-            with st.expander(f"Pratinjau perbandingan visual ({len(result.visuals)})"):
-                selected_name = st.selectbox(
-                    "Pilih gambar perbandingan",
-                    list(result.visuals.keys()),
+        if result.visual_png is not None and result.visual_name is not None:
+            dl1, dl2, dl3 = st.columns(3)
+            with dl1:
+                st.download_button(
+                    "Download hasil.csv",
+                    result.csv_text.encode("utf-8"),
+                    file_name="hasil_evaluasi.csv",
+                    mime="text/csv",
+                    key="dl_eval_csv",
                 )
-                if selected_name is not None:
-                    png_bytes = result.visuals[selected_name]
-                    st.image(png_bytes, width="stretch")
-                    st.download_button(
-                        f"Download {selected_name}",
-                        png_bytes,
-                        file_name=selected_name,
-                        mime="image/png",
-                        key=f"dl_vis_{selected_name}",
-                    )
+            with dl2:
+                st.download_button(
+                    f"Download {result.visual_name}",
+                    result.visual_png,
+                    file_name=result.visual_name,
+                    mime="image/png",
+                    key="dl_eval_png",
+                )
+            with dl3:
+                st.download_button(
+                    "Download semua (.zip)",
+                    _pack_results_zip(result),
+                    file_name="evaluation_result.zip",
+                    mime="application/zip",
+                    key="dl_eval_zip",
+                )
+
+            st.markdown("### Perbandingan Visual")
+            st.image(result.visual_png, width="stretch")
+        else:
+            st.download_button(
+                "Download hasil.csv",
+                result.csv_text.encode("utf-8"),
+                file_name="hasil_evaluasi.csv",
+                mime="text/csv",
+                key="dl_eval_csv_only",
+            )
 
 
 def render_degradation_tab() -> None:
-    """Tab Streamlit generator dataset terdegradasi (pixel-aligned) di RAM."""
-    st.subheader("Generator Dataset Terdegradasi (Pixel-Aligned, di RAM)")
+    """Tab Streamlit generator gambar terdegradasi (pixel-aligned) di RAM."""
+    st.subheader("Generator Gambar Terdegradasi (Pixel-Aligned, di RAM)")
     st.caption(
-        "Upload foto dokumen bersih Anda untuk menghasilkan versi gelap/buram/noise "
-        "di RAM. Hasil langsung bisa dikirim ke tab Evaluasi & Ablasi atau diunduh "
-        "sebagai ZIP bila diperlukan."
+        "Upload 1 foto dokumen bersih Anda untuk menghasilkan versi gelap/buram/noise "
+        "di RAM. Hasil langsung bisa dikirim ke tab Evaluasi atau diunduh "
+        "bila diperlukan."
     )
 
     u1, u2 = st.columns(2)
     with u1:
-        clean_uploads = st.file_uploader(
-            "Upload foto dokumen bersih (bisa pilih banyak)",
+        clean_upload = st.file_uploader(
+            "Upload 1 foto dokumen bersih",
             type=["jpg", "jpeg", "png", "bmp", "webp"],
-            accept_multiple_files=True,
-            key="deg_clean_uploads",
+            accept_multiple_files=False,
+            key="deg_clean_upload",
         )
-        gt_uploads = st.file_uploader(
+        gt_upload = st.file_uploader(
             "Upload teks ground truth .txt (opsional)",
             type=["txt"],
-            accept_multiple_files=True,
-            key="deg_gt_uploads",
+            accept_multiple_files=False,
+            key="deg_gt_upload",
         )
     with u2:
         preset_choice = cast(
@@ -371,59 +320,56 @@ def render_degradation_tab() -> None:
     if st.button(
         "Degradasi Foto yang Diupload (di RAM)",
         type="primary",
-        disabled=not clean_uploads,
+        disabled=clean_upload is None,
     ):
-        decoded_clean: list[tuple[str, np.ndarray]] = []
-        for f in clean_uploads or []:
-            clean_img = _decode_image_bytes(f.getvalue())
-            if clean_img is not None:
-                decoded_clean.append((f.name, clean_img))
-
-        decoded_gt: list[tuple[str, str]] = [
-            (f.name, f.getvalue().decode("utf-8", errors="replace"))
-            for f in (gt_uploads or [])
-        ]
-        matched_gt, _ = _match_files(
-            [name for name, _ in decoded_clean], decoded_gt
-        )
-
-        generated = [
-            DatasetSample(
-                name=fname,
+        assert clean_upload is not None
+        clean_img = _decode_image_bytes(clean_upload.getvalue())
+        if clean_img is None:
+            st.error("Gagal membaca gambar dokumen bersih.")
+        else:
+            gt_text = (
+                gt_upload.getvalue().decode("utf-8", errors="replace")
+                if gt_upload is not None
+                else None
+            )
+            generated = DatasetSample(
+                name=clean_upload.name,
                 degraded=degrade_image(
-                    clean_img, preset=preset_choice, seed=seed_val + idx
+                    clean_img, preset=preset_choice, seed=seed_val
                 ),
                 clean=clean_img,
-                gt_text=gt_pair[1] if gt_pair is not None else None,
+                gt_text=gt_text,
             )
-            for idx, ((fname, clean_img), gt_pair) in enumerate(
-                zip(decoded_clean, matched_gt, strict=True)
+            st.session_state["ram_sample"] = generated
+            st.success(
+                f"Berhasil mendegradasi `{clean_upload.name}` ({preset_choice}) di RAM. "
+                "Buka tab 'Evaluasi' untuk langsung mengujinya."
             )
-        ]
-        st.session_state["ram_samples"] = generated
-        st.success(
-            f"Berhasil mendegradasi {len(generated)} foto ({preset_choice}) di RAM. "
-            "Buka tab 'Evaluasi & Ablasi' untuk langsung mengujinya."
-        )
 
-    ram_samples: list[DatasetSample] = st.session_state.get("ram_samples", [])
-    if ram_samples:
-        st.download_button(
-            f"Download dataset hasil degradasi ({len(ram_samples)} gambar, .zip)",
-            _pack_samples_zip(ram_samples),
-            file_name=f"dataset_{preset_choice}.zip",
-            mime="application/zip",
-            key="dl_degraded_zip",
-        )
-        selected_idx = st.selectbox(
-            "Pratinjau gambar di RAM",
-            range(len(ram_samples)),
-            format_func=lambda i: ram_samples[i].name,
-        )
-        sample = ram_samples[selected_idx]
+    ram_sample = cast(DatasetSample | None, st.session_state.get("ram_sample"))
+    if ram_sample is not None:
+        stem = Path(ram_sample.name).stem
+        d1, d2 = st.columns(2)
+        with d1:
+            st.download_button(
+                f"Download {stem}_degraded.png",
+                _encode_png(ram_sample.degraded),
+                file_name=f"{stem}_degraded.png",
+                mime="image/png",
+                key="dl_degraded_png",
+            )
+        with d2:
+            st.download_button(
+                "Download paket gambar (.zip)",
+                _pack_sample_zip(ram_sample),
+                file_name=f"{stem}_{preset_choice}.zip",
+                mime="application/zip",
+                key="dl_degraded_zip",
+            )
+
         p1, p2 = st.columns(2)
         with p1:
-            if sample.clean is not None:
-                show(f"Bersih ({sample.name})", sample.clean)
+            if ram_sample.clean is not None:
+                show(f"Bersih ({ram_sample.name})", ram_sample.clean)
         with p2:
-            show(f"Terdegradasi ({sample.name})", sample.degraded)
+            show(f"Terdegradasi ({ram_sample.name})", ram_sample.degraded)

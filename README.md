@@ -1,6 +1,6 @@
 # Visioner — Peningkatan Kualitas Foto Dokumen
 
-Aplikasi Streamlit untuk proyek Tugas Besar Pengolahan Citra Digital (IF25-40410): peningkatan kualitas foto dokumen yang buram atau gelap, lengkap dengan pembanding **baseline Global Histogram Equalization (GHE)**, evaluasi kuantitatif (**PSNR, SSIM, CER OCR**), **studi ablasi**, dan **generator degradasi dataset** — semuanya berjalan di RAM tanpa menulis file otomatis ke disk kecuali Anda menekan tombol unduh.
+Aplikasi Streamlit untuk proyek Tugas Besar Pengolahan Citra Digital (IF25-40410): peningkatan kualitas foto dokumen yang buram atau gelap, lengkap dengan evaluasi kuantitatif (**PSNR, SSIM, CER OCR**) untuk pipeline pilihan Anda di sidebar, serta **generator degradasi** — semuanya berjalan di RAM tanpa menulis file otomatis ke disk kecuali Anda menekan tombol unduh.
 
 ## Struktur Proyek
 
@@ -14,13 +14,13 @@ src/visioner/
 │   ├── denoise.py          # Denoising Non-Local Means
 │   ├── equalize.py         # Adaptive Histogram Equalization (CLAHE)
 │   ├── sharpen.py          # Penajaman Unsharp Mask
-│   └── baseline.py         # Baseline Global Histogram Equalization (GHE)
-└── evaluation/             # Modul khusus evaluasi, metrik & ablasi (in-memory)
+│   └── baseline.py         # Utilitas Global Histogram Equalization (GHE)
+└── evaluation/             # Modul evaluasi & metrik (in-memory)
     ├── metrics.py          # PSNR, SSIM, OCR (Tesseract), CER
-    ├── degrade.py          # Generator degradasi dataset di RAM
-    ├── runner.py           # Eksekusi batch 8 skenario & studi ablasi di RAM
-    ├── report.py           # Pembuatan CSV, laporan Markdown, & PNG perbandingan di RAM
-    └── views.py            # Komponen UI Streamlit khusus evaluasi & ablasi
+    ├── degrade.py          # Generator degradasi gambar di RAM
+    ├── runner.py           # Eksekusi evaluasi 1 gambar sesuai pipeline sidebar di RAM
+    ├── report.py           # Pembuatan CSV & PNG perbandingan side-by-side di RAM
+    └── views.py            # Komponen UI Streamlit khusus evaluasi & degradasi
 ```
 
 ## Dependensi
@@ -42,8 +42,8 @@ uv run streamlit run src/visioner/app.py
 
 Seluruh fitur tersedia di antarmuka Streamlit melalui 3 tab:
 1. **Demo Pipeline** — upload foto uji, atur urutan & parameter tahap di sidebar, bandingkan **Asli vs Final**, lihat hasil per tahap, dan unduh hasil PNG.
-2. **Evaluasi & Ablasi** — upload dataset uji Anda (atau pakai langsung hasil dari tab Generator Degradasi), jalankan 8 skenario otomatis (Raw, Baseline GHE, Full Pipeline, 4 ablasi lepas tahap, dan 1 ablasi urutan) dengan metrik **PSNR, SSIM, dan CER OCR**, lihat tabel laporan + pratinjau perbandingan di web, lalu unduh `summary.csv`, `per_image.csv`, `report.md`, gambar PNG, atau paket `.zip` bila diperlukan.
-3. **Generator Degradasi Dataset** — upload foto dokumen bersih untuk membuat pasangan gambar terdegradasi (*pixel-aligned*) di RAM agar bisa langsung dievaluasi atau diunduh sebagai `.zip`.
+2. **Evaluasi** — upload 1 gambar uji (atau pakai langsung hasil dari tab Generator Degradasi), jalankan evaluasi untuk pipeline aktif yang Anda pilih & atur di sidebar (urutan, checkbox, dan slider) dengan metrik **PSNR, SSIM, dan CER OCR**, lihat tabel hasil + pratinjau perbandingan visual di web, lalu unduh `hasil_evaluasi.csv`, gambar PNG perbandingan, atau paket `.zip` bila diperlukan.
+3. **Generator Degradasi** — upload 1 foto dokumen bersih untuk membuat versi terdegradasi (*pixel-aligned*) di RAM agar bisa langsung dievaluasi atau diunduh sebagai PNG/`.zip`.
 
 ## Pemeriksaan Kode
 
