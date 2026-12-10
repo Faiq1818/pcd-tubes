@@ -289,7 +289,8 @@ def render_degradation_tab() -> None:
     """Tab Streamlit generator gambar terdegradasi (pixel-aligned) di RAM."""
     st.subheader("Generator Gambar Terdegradasi (Pixel-Aligned, di RAM)")
     st.caption(
-        "Upload 1 foto dokumen bersih Anda untuk menghasilkan versi gelap/buram/noise "
+        "Upload 1 foto dokumen bersih Anda untuk menghasilkan versi terdegradasi "
+        "(kombinasi gelap, blur, dan noise) dalam 3 tingkat keparahan (ringan, sedang, berat) "
         "di RAM. Hasil langsung bisa dikirim ke tab Evaluasi atau diunduh "
         "bila diperlukan."
     )
@@ -311,7 +312,18 @@ def render_degradation_tab() -> None:
     with u2:
         preset_choice = cast(
             DegradePreset,
-            st.selectbox("Preset degradasi", list(PRESETS.keys()), index=3),
+            st.selectbox(
+                "Tingkat keparahan degradasi",
+                list(PRESETS.keys()),
+                index=1,
+                format_func=str.capitalize,
+            ),
+        )
+        cfg = PRESETS[preset_choice]
+        st.caption(
+            f"Gelap: gamma={cfg['gamma']}, scale={cfg['brightness_scale']} | "
+            f"Blur: kernel={cfg['blur_ksize']}x{cfg['blur_ksize']}, sigma={cfg['blur_sigma']} | "
+            f"Noise: sigma={cfg['noise_sigma']}"
         )
         seed_val = int(
             st.number_input("Random seed (reproducible)", min_value=0, value=42, step=1)
