@@ -1,0 +1,451 @@
+# Hasil Evaluasi Batch Dataset Sintetis (30 Gambar)
+
+- Dataset                  : 10 foto dokumen bersih x 3 tingkat keparahan (ringan, sedang, berat) = 30 gambar uji
+- OCR                      : Tesseract (lang=eng, psm=6, lowercase_cer=False)
+- Parameter Pipeline Usulan: Denoise (h=20.0) -> Auto Gamma (target=175.0) -> CLAHE (clip=1.5, tile=8) -> Unsharp Mask (amount=1.5, sigma=1.5)
+
+## 1. Ringkasan Keseluruhan (30 Gambar)
+
+| Skenario / Pipeline                                                         |   PSNR (dB)    |        SSIM       |      CER (%)      | Waktu (ms) |
+| :-------------------------------------------------------------------------- | -------------: | ----------------: | ----------------: | ---------: |
+| Input Asli (Tanpa Pipeline)                                                 |  9.21 +/- 3.46 | 0.4165 +/- 0.2752 |  60.17 +/-  54.10 |       0.00 |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        | 10.91 +/- 1.08 | 0.1555 +/- 0.0834 | 107.09 +/-  44.84 |      21.23 |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          | 20.21 +/- 3.46 | 0.6802 +/- 0.1995 |  22.44 +/-  26.21 |     711.57 |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       | 15.14 +/- 4.24 | 0.2557 +/- 0.1690 |  92.50 +/- 107.55 |      16.54 |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       | 11.83 +/- 4.31 | 0.5703 +/- 0.2351 |  27.19 +/-  31.22 |     715.29 |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       | 20.69 +/- 4.10 | 0.7097 +/- 0.1488 |  22.61 +/-  26.02 |     705.18 |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       | 20.37 +/- 3.32 | 0.7290 +/- 0.1376 |  27.31 +/-  29.31 |     707.78 |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) | 18.51 +/- 4.21 | 0.5741 +/- 0.2119 |  50.92 +/-  39.49 |     574.98 |
+
+## 2.1. Ringkasan Tingkat Keparahan: Ringan (10 Gambar)
+
+| Skenario / Pipeline                                                         |   PSNR (dB)    |        SSIM       |      CER (%)      | Waktu (ms) |
+| :-------------------------------------------------------------------------- | -------------: | ----------------: | ----------------: | ---------: |
+| Input Asli (Tanpa Pipeline)                                                 | 13.87 +/- 0.27 | 0.7737 +/- 0.0230 |   3.12 +/-   3.47 |       0.00 |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        | 11.33 +/- 1.07 | 0.2319 +/- 0.0759 |  89.62 +/-  40.58 |      39.96 |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          | 21.53 +/- 3.19 | 0.8262 +/- 0.0583 |   7.05 +/-   9.57 |     957.81 |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       | 19.39 +/- 2.56 | 0.4531 +/- 0.0556 |   8.83 +/-  13.90 |      19.46 |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       | 17.20 +/- 2.03 | 0.7916 +/- 0.0745 |   5.13 +/-   5.60 |     971.19 |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       | 23.02 +/- 4.21 | 0.8188 +/- 0.0792 |   5.87 +/-   5.04 |     941.74 |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       | 21.46 +/- 3.19 | 0.8219 +/- 0.0713 |   7.96 +/-   8.16 |     951.76 |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) | 21.22 +/- 3.02 | 0.7426 +/- 0.0928 |  34.72 +/-  40.93 |     593.31 |
+
+## 2.2. Ringkasan Tingkat Keparahan: Sedang (10 Gambar)
+
+| Skenario / Pipeline                                                         |   PSNR (dB)    |        SSIM       |      CER (%)      | Waktu (ms) |
+| :-------------------------------------------------------------------------- | -------------: | ----------------: | ----------------: | ---------: |
+| Input Asli (Tanpa Pipeline)                                                 |  8.13 +/- 0.27 | 0.3649 +/- 0.0476 |  59.78 +/-  18.12 |       0.00 |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        | 11.08 +/- 1.03 | 0.1533 +/- 0.0528 | 100.61 +/-  37.32 |      17.11 |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          | 21.14 +/- 3.41 | 0.7838 +/- 0.0820 |  13.69 +/-  15.94 |     572.66 |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       | 15.94 +/- 1.58 | 0.2476 +/- 0.0791 |  96.23 +/-  95.50 |      19.98 |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       | 11.03 +/- 1.05 | 0.6479 +/- 0.0958 |   9.11 +/-  11.14 |     569.26 |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       | 20.82 +/- 3.62 | 0.7490 +/- 0.0971 |  12.38 +/-  15.78 |     569.38 |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       | 20.61 +/- 3.32 | 0.7699 +/- 0.0940 |  16.84 +/-  15.91 |     569.92 |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) | 20.14 +/- 3.11 | 0.6568 +/- 0.0967 |  49.36 +/-  38.95 |     695.47 |
+
+## 2.3. Ringkasan Tingkat Keparahan: Berat (10 Gambar)
+
+| Skenario / Pipeline                                                         |   PSNR (dB)    |        SSIM       |      CER (%)      | Waktu (ms) |
+| :-------------------------------------------------------------------------- | -------------: | ----------------: | ----------------: | ---------: |
+| Input Asli (Tanpa Pipeline)                                                 |  5.64 +/- 0.47 | 0.1109 +/- 0.0258 | 117.60 +/-  43.44 |       0.00 |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        | 10.31 +/- 0.84 | 0.0814 +/- 0.0319 | 131.03 +/-  45.53 |       6.63 |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          | 17.96 +/- 2.54 | 0.4305 +/- 0.1221 |  46.58 +/-  28.61 |     604.23 |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       | 10.09 +/- 0.87 | 0.0664 +/- 0.0379 | 172.43 +/- 109.49 |      10.16 |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |  7.27 +/- 0.34 | 0.2714 +/- 0.0822 |  67.34 +/-  18.53 |     605.42 |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       | 18.23 +/- 2.84 | 0.5611 +/- 0.1233 |  49.57 +/-  25.40 |     604.43 |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       | 19.03 +/- 2.98 | 0.5952 +/- 0.1212 |  57.13 +/-  29.75 |     601.66 |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) | 14.17 +/- 2.34 | 0.3229 +/- 0.1355 |  68.68 +/-  30.10 |     436.15 |
+
+==============================================================================================================
+## 3. Detail Lengkap Per Gambar (30 Gambar x 8 Skenario = 240 Pengujian)
+==============================================================================================================
+
+### gambar1_degrade_ringan.png (Ref: gambar1.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.75 | 0.7408 |   11.30 |       0.00 | bahwa selama proses penyiksaan, anggota berkomunikasi dengan Pos Militer yang lain. “Pada tanggal 2 Juni pukul jam 3,00  |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     12.77 | 0.2444 |   75.48 |       2.61 | e et \fra’s }*‘ A ,“ e S vngyel 3 kgt / SRR e A * mungkin: di Kota Mulia-fuga: Mereka melaporkan-baliwa: salah seorang s |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     15.34 | 0.7879 |   10.86 |     664.03 | campat 2 Juml 2010 secars berturutturut Korban menuturkan bahwa selama proses penyiksaan anggota berkomunikast dengan Po |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     14.45 | 0.4470 |    1.05 |       4.28 | jelas korban menyampaikan penyiksaan dilakukan dati 30 Mei sampai 2 Juni 2010 secara berturut-turut. Korban menuturkan b |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     17.96 | 0.7909 |   10.33 |     663.02 | sampas 7 Jumi 2010 secara berturut-turut Korban menuturian bahwa selama proses penyiksaan anggota berkomunikasi dengan P |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     15.72 | 0.7075 |   19.09 |     661.95 | ampat 2 Berturut turut nen rian Pos Militer yang lain Pada tanggal 2 Juni pukal jam $00 Wakey Papua mereke kontak dangan |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     15.23 | 0.7404 |   10.51 |     662.76 | jeta. kortun menyampaiia penyikoaan dilakulan da 10 Me. ampes jum 2010 secars berturut turut Korban menuturkan Dahwe se  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     15.62 | 0.5812 |   96.58 |     470.01 | gt © Nat MU g MR Delporion D ek S ST ARETSTUS Rt R At T S                                                                |
+
+### gambar2_degrade_ringan.png (Ref: gambar2.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     14.55 | 0.8334 |    0.00 |       0.00 | 17 September 2008, ribuan massa Dewan Adat Papua melakukan aksi demonstrasi ke DPRP menuntut pengungkapan pelaku penemba |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |      8.74 | 0.4274 |   92.78 |      68.83 | P dleh Ketur Dewan Adat Papisa m rus, Yamboi sembut i o e Sl R A%' s                                                     |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     16.69 | 0.7454 |    1.22 |     362.91 | 17 September 2008, ribuan massa Dewan Adat Papua melakukan aksi demonstrasi ke DPRP menuntut pengungkapan pelaku penemba |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     14.38 | 0.5960 |    4.77 |       3.26 | 17September2008; ribuanmassa Dewan AdatPapuamelakukan aksi-demonstrasi ke DPRP- menuntut pengungkapan; pelaku penembakan |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     15.45 | 0.7298 |    1.35 |     486.12 | 17September 2008, ribuan massa Dewan Adat Papua melakukan aksi demonstrasi ke DPRP menuntut pengungkapan pelaku penembak |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     16.77 | 0.7710 |    1.47 |     361.06 | 17 September 2008, ribuan massa Dewan Adat Papua melakukan aks! demonstrasi ke DPRP menuntut pengungkapan pelaku penemba |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     16.83 | 0.7432 |   31.21 |     362.07 | lymwzmnhmmmmmm akst demonstrasi ke DPRP menuntut pengungkapan pelaku penembakan Opinus Tabuni pada peringatan hart Masya |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     16.93 | 0.7381 |    2.33 |     310.89 | 17 September 2008, ribuan massa Dewan Adat Papua melakulean akst demonstrasi ke DPRP menuntut pengungkapan pelaku penemb |
+
+### gambar3_degrade_ringan.png (Ref: gambar3.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.64 | 0.7628 |    0.59 |       0.00 | Meski demikian, sangat sulit menyembunyikan kekagetan sesaat, karena dalam wakeu dua atau tiga detik ketika Winston meno |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.33 | 0.2231 |   77.35 |      77.03 | i denikisn, sogas sullpmenyembnylian Sepestan S, e dala yakeon dus s g desl ke Winsson mspolongnis. ddlalon. donsoggt Su |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     21.51 | 0.8412 |    6.32 |     316.43 | Meski demikian, sangat suliv menyembunyikan kekagetan sesaat, karena dalam waktu dua atau tga deik ketika Winston menolo |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     20.29 | 0.4896 |    1.62 |      13.05 | Meski demikian, sangat sulit menyembunyikan kekagetan sesaat, Larena dalam waktu dua atau tiga detik ketika Winston meno |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     17.61 | 0.8201 |    5.88 |     314.97 | Meski demikian, sangat sulit menyembunyikan kekagetan sesaat, karena dalam waktu dua atau tiga detik ketika Winscon meno |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     22.48 | 0.8211 |    8.97 |     315.93 | Meski demikian, sangat sulit menyembunyilkan kelageran sesaat farena dalam waktu dua atau tga detik keuka Winscon menolo |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     20.36 | 0.7941 |    5.88 |     314.33 | Meski demikian, sangat sulit menyembunyikan kekagetan sesaat, karena dalam waktu dua atau uga detik ketka Winscon menolo |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     19.87 | 0.7277 |   13.38 |     340.83 | Mesk demtlaan. sangat sulic menyembunyilan Keligeran sesat furena dalam waken dua avau g deik kerika Winston menolonginy |
+
+### gambar4_degrade_ringan.png (Ref: gambar4.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.76 | 0.7778 |    0.67 |       0.00 | Winston membantunya berdiri. Seri wajah gadis itu sudah mulai kembali, dan dia kelihatannya sudah banyak membaik. “Tida  |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.81 | 0.1542 |   76.55 |      79.73 | Wit o Bae et %fﬁ ﬁ} R ﬁ}"} # T e d éh tels i”é%§?§§%ﬁ% - T ﬁ;‘tﬁigﬁl Yf ﬁth sl 2 *?ﬁmséiﬂ% g\? il * ff Sl b 5 " 5, Anall |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     24.45 | 0.8496 |    2.18 |     454.70 | Winston membantunya berdiri Seri- wajah gadis it sudah mulai kembali, dan dia kelihatannya sudah banyak membaik. “Tidak  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     21.41 | 0.4219 |    3.85 |      33.73 | Winston membantunya berdiri. Seri wajah gadis itu sudah mulai kembali, dan dia kelihatannya sudah banyak membaik. “Tidak |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     17.40 | 0.8121 |    1.68 |     421.12 | Winston membantunya berdir. Seri wajah gadis it sudah mulai kembali, dan dia kelihatannya sudah banyak membuaik. “Tidak  |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     27.05 | 0.8616 |    6.53 |     436.95 | W nston membantunya berdine Ser waah gadis iu sudah mula Lembalt, dan dia kelihatannya sudah banyak membuaik “Tidak apa  |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     24.47 | 0.8602 |    2.85 |     452.85 | Winston membantunya berdine Seri wajah gadis itn sudah mulai kembali. dan dia kelihatannya sudah banyak membaik. “Tidak  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     23.97 | 0.7987 |    8.71 |     433.11 | Winseon membantunya berdin Sert wagah gadis iva sudah mulw gembali. dan dia kelihatannya sudah banyak membaik hidak apa  |
+
+### gambar5_degrade_ringan.png (Ref: gambar5.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.72 | 0.7821 |    1.72 |       0.00 | Pemikirannya yang tadi datang lagi: barangkali gadis itu bukan anggota Polisi Pikiran yang sebenarnya, tetapi kalau begi |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.69 | 0.1522 |   71.75 |       4.95 | o R T cAL e e VS B 5 1 b G coatanekall oaddie b kil . R e IRAEAL ¢ ) ok by @ fﬁ R Rl & T e e e e i ady e ! ] o - Wins ad |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     25.71 | 0.8552 |    5.85 |     587.34 | Pemikirannva vang adi datang lagi barangkali gadis wn bukan ANgROL Polisi Pikiran vang sebenarnva, tewapi kalau begivn.  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     21.06 | 0.3984 |    8.48 |      10.28 | Pemikirannya yang tadi datang lagitibamngkali gadis it bukgufv ~ anggota Polisi Pikiran yang sebenarnya, tetapi kalau be |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     17.53 | 0.8312 |    4.74 |     585.56 | Pemikirannya vang adi datang lagi barangkali gadis in bukan anggow Polisi Pikiran vang sebenarnya, tewpr kalau begieu. d |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     27.47 | 0.8446 |    7.27 |     581.45 | Pemikirannva vang tadi dm.mg lagn l\m.mgk..h gdis wu bukan anggota Polisi Pikiran vang sebenarnva, teapr kalau begien. d |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     25.63 | 0.8610 |    8.48 |     583.00 | Pemikirannva vang tadi datang lags barangkali gadis wu bukan anggot Pohsi Pikiran vang sebenarnva. tetapt kalau begiew   |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     25.63 | 0.7370 |   95.06 |     678.57 | sodung boradu di compac amum aau dalem ek panian e                                                                       |
+
+### gambar6_degrade_ringan.png (Ref: gambar6.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     14.18 | 0.7577 |    0.79 |       0.00 | Sepanjang hidupnya, Winston berusaha menjadi warga negara budiman dengan mematuhi setiap aturan Partai meski lubuk hatin |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     12.26 | 0.2489 |  207.74 |      14.98 | " Sepa R L nal "":”g%“!‘i‘%:%““h,“&f\f*"-ﬁ" aha hen Ats e e S o LERA IR S e 1gan. %“'g""'ﬁr@“‘t‘f*'y'a?f‘"’sﬁiﬁkéf’f.’ , |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     24.22 | 0.6986 |   34.44 |    1884.56 | ) B o et WIS g *’*“ff o, M ok ot terang-terangan. ’ Waiar, sebab Polisi Pikiran, teleskrin, dan mikrofon tersembunyi me  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     20.01 | 0.4458 |   49.76 |      11.30 | Ca e g‘ﬂﬂ*‘lﬂﬂﬂhﬁ%ﬂimfwmﬂéhbgrﬁ%"’ menjadiwarganegara - budiman dengan memu?uhtseﬂapamfbnfaﬁﬁnﬁésmvéﬁ%ﬁ _ hatinya menent |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     11.82 | 0.5892 |   19.75 |    2036.25 | hatinya menentang segala kediktatoran yang ado di Oceania, negaranya. Namun, Winston tidak berani melowan secare terang- |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     18.99 | 0.6496 |    2.37 |    1877.11 | Sepanjang hidupnya, Winston berusahe menjadi warge negare budiman dengan mematuhi setiap aturan Partai meski lubuk hatin |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     23.68 | 0.6852 |    4.74 |    1880.22 | Sepanjang hidupnya Winston berusahe menjadi warge negare budiman dengan mematuhi setiap aturan Partar mesk: lubuk hatiny |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     21.75 | 0.5658 |   99.37 |    1077.51 | R . o                                                                                                                    |
+
+### gambar7_degrade_ringan.png (Ref: gambar7.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.74 | 0.7699 |    6.55 |       0.00 | ’: cra::b:a':: naku mendapatkan penghargaan, aku termasuk 88ak terlalu menonjol di sekolah. Itu karena aku ; ngg‘ak Puny |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.16 | 0.1626 |   80.68 |       8.23 | R e §aRbelum wi’féwfﬁif‘{@%i@m G i be ARG il »%‘ e e B B b I sekolah, ity katena aku WPl Setelah ka rtentu dan nggak ter |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     23.54 | 0.8711 |    1.64 |    1852.64 | Sebelum ai mendapatkan penghargaan, aku termasuk SFaNg vang nggak terlalu menonjol di sekolah. Itu karena aku nggak puny |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     21.62 | 0.3960 |    9.28 |      23.16 | ofai:bj;:: nak” mendapatkan penghargaan, aku termasuk _ gga'k A igak .terlalu‘menonjol di sekolah. Itu karena aku i €ahl |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     17.94 | 0.8333 |    1.75 |    1907.69 | y Sebelum e apatkan penghargaan, aku termasuk Orang vang nggak terlalu menonjol di sekolah. Itu karena aku ngeak punya k |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     27.36 | 0.8881 |    1.97 |    1842.96 | Sebelym aku m e endapatkan penghargaan, aku termasuk Orang vang nggak terlalu menonjol di sekolah Itu karena aku ngeak   |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     23.79 | 0.8887 |    3.93 |    1847.05 | 4 ”::b:::' n‘ku mendapatkan penghargaan, aku termasuk BRak terlalu menonjol di sekolah. Itu karena aku ngeak punya kea   |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     23.82 | 0.8210 |    7.75 |     727.64 | Y M"‘“mmmmn \ghargaan, ake termask penghargaa m Yang nggak terlalu menonjol di sekolah Ity karens sk 882k punya keahii   |
+
+### gambar8_degrade_ringan.png (Ref: gambar8.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.76 | 0.7627 |    0.33 |       0.00 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.89 | 0.2279 |   51.73 |       9.50 | B REeE Waktaiaku jad! nominasi lomba novel yang. - diadak u"w dunia novel ringan. Kenyataan Dahwa aku 1 wg« juga nggak   |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     21.21 | 0.8797 |    0.99 |    2349.29 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     20.59 | 0.4198 |    0.99 |      19.79 | ~ Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     18.19 | 0.8429 |    0.33 |    2347.56 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     24.86 | 0.8975 |    1.65 |    2362.22 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     21.44 | 0.8914 |    1.15 |    2347.33 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     21.15 | 0.8542 |    1.98 |     628.24 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+
+### gambar9_degrade_ringan.png (Ref: gambar9.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.77 | 0.7715 |    4.87 |       0.00 | Pemandangannya memang sangat indah. Tempat ini terletak di dekat bagian terluar Aincrad, sehingga kami ~ bisa melihat pe |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     12.15 | 0.2670 |   80.54 |      78.74 | s mgatmdah.'rmpun " Pemandangannya e crad, sehingga kami ’q’z e dlb P p : Y d! B ya menghab; B emmikasn lasgitlangit da  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     20.11 | 0.8655 |    2.82 |     457.68 | Pemandangannya memang sangat indah. Tempat im terletak di dekat bagian terluar Aincrad, sehingga kami bisa melihat permu |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     19.52 | 0.4762 |    3.97 |      61.71 | Pemandangannya memang sangat indah. Tempat ini terletak di dekat bagian terluar Aincrad, sehingga kami ~ bisa melihat pe |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     19.39 | 0.8374 |    2.30 |     454.01 | Pemandangannya memang sangat indah. Tempat ini terletak di dekat bagian terluar Aincrad, sehingga kami bisa melihat perm |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     23.31 | 0.8730 |    4.48 |     450.56 | Pemandangannya memang sangat indah [empat i terletak di dekat bagian terluar Aincrad, sehingga kami bisa melihat permuka |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     20.37 | 0.8700 |    4.35 |     453.99 | Pemandangannya memang sangat ndah. Tempat m terletak di dekat bagian terluar Aincrad., sehingga kami bisa melihat permuk |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     20.17 | 0.7961 |   10.37 |     571.93 | Pemandangannyva memang sangat mdah [ empat erletak i dekat bagian erluar Aincrad, sehingga kann bisa melihat permukaan d |
+
+### gambar10_degrade_ringan.png (Ref: gambar10.jpg | Tingkat: ringan)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |     13.78 | 0.7787 |    4.37 |       0.00 | Aku sangat setuju. Rasanya sudah lama aku tidak merasakan kepuasan dalam memenuhi kebutuhan dasar. Aku menyeruput teh be |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.54 | 0.2109 |   81.64 |      55.04 | j o S e - el T g ey &t g L ;*;:;;i CER T 0 e R mm _. arbenar ada di dunia nyata? Atau rasa yalah g e A GV I v £ L T R e  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     22.48 | 0.8675 |    4.20 |     648.53 | Aku sangat setuju. Rasanva sudah lama aku tdak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh bera |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     20.62 | 0.4405 |    4.55 |      14.06 | ~ Aku sangat setuju. Rasanya sudah lama aku tidak merasakan kepuasan dalam memenuhi kebutuhan dasar. Aku menyeruput teh  |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     18.69 | 0.8292 |    3.15 |     495.57 | Aku sangat setuju. Rasanva sudah lama aku tidak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh ber |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     26.21 | 0.8740 |    4.90 |     527.18 | Aku sangat setuju. Rasanva sudah lama aku tclak merasakan Kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh ber |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     22.83 | 0.8846 |    6.47 |     614.05 | Aku sangat setuju. Rasanva sudah lama aku udak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh bera |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     23.34 | 0.8060 |   11.71 |     694.32 | Aku sangat setwu Rasanmva sudah lama aku tdak mevasakan kepuasan dalam memenuhi kebutuhan dasar Ake menverupwt teh berar |
+
+### gambar1_degrade_sedang.png (Ref: gambar1.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      8.57 | 0.2764 |   87.22 |       0.00 | s Sl e penyikzaan, anggots beckornikas de - e endngr sy it eons G g sk - Proses penyiksuan yang dial ~*¢\%fé%2“w Wﬁm rer |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     12.52 | 0.1603 |   86.34 |       1.92 | R L i N e .. 81 Pos Kalome, Pos Tingginambut dan Pos Puncak Senyue bibkay . soorang sudtah dkennbik ok tompat tetapt sat |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     15.39 | 0.6756 |   36.87 |     390.33 | Dalews splagms woses poayicasr ange ts berkeo nthan deoger Pos Miliner vang Lo Pads tangga! / Juns pulnl jam 100 Wakes P |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     13.26 | 0.1905 |   53.77 |      17.10 | ol et meurnpnibah lenyiioman Wakuin B0 Her il selans proses pnflonts, angpe betiomuniia dopal Pk Miees sang Bl Fada Ggha |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     10.79 | 0.5322 |   36.95 |     390.38 | empsi 7 just 2010 secars Bevturot turat Korbun Datews splams (rOves prayiicasr. angp ts terimeinthas deoga Pugess mereka |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     15.55 | 0.6332 |   39.84 |     386.71 | oo Militer vamg Lo Pads tangge! / fun puknl e 300 Wakes Pagess mereks bontak dangan 11 di mara kesatian meTeis bertages  |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     15.33 | 0.6659 |   41.94 |     388.79 | s Mot SmcTmampaiaS ewy ol dlakuhar G R Mo mpe [ e 2010 secars Becturut tarat Korbur mesuterte Dalems whims prose: jeayih |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     15.66 | 0.5691 |   92.12 |     342.03 | S 1 SR ) LS VTN TSN e g B i EL A L OTHER GSHE MBMEIIY B TTRGE TEED Glwi h WD R T WS T e TR e R Ceue e Nel N SR IR ! A L  |
+
+### gambar2_degrade_sedang.png (Ref: gambar2.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      8.24 | 0.4783 |   47.49 |       0.00 | 17 September 2008, ribuan massa Dewan Adat Papua melakukan aksi demonstrasi ke DPRP menuntut pengungkapan pelaku penemba |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |      8.55 | 0.2932 |   86.90 |      73.31 | 17September 2008, ribuan massa Dewan Adat Papua melakukan didunyiing! éngsirus DAP Lao inabiel Fadlat Al facia Thor      |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     15.70 | 0.6803 |   46.14 |     249.03 | /7wmrihnmnmbmnmhpnndﬁnhn akst demonstrasi ke DPRP menuntut pengungkapan pelaku '-nhlhn()plnm'l\hmlpdnmwnmum Pribumi Inte |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     13.67 | 0.4650 |   16.40 |       2.93 | 17W2Mﬁhmmmmnmmmp aksi demonstrasi ke DPRP menuntut pengungkapan pelaku penembakan Opinus Tabuni pada peringatan hart Mas |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     10.91 | 0.6126 |   23.87 |     218.31 | 17 September 2008, ribuan massa Dewan Adat Papua melakukan akst demonstrasi ke DPRP menuntut pengungkapan pelaku peoemba |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     14.99 | 0.6164 |   47.25 |     244.97 | /1vpmhtloﬂﬂ.nhum_mmmm akst demonstrasi ke DPRP menuntut pengungkapan pelaku mwlnmmwﬁmwmw Pribumi Internastonal di Lapang |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     15.20 | 0.6279 |   31.09 |     247.86 | 17 September 2008. ribuan massa Dewan Adat Papua melakukan -u—-hm——m,‘- pesembakan Opinus Tabuni pada peringatan hari Ma |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     14.56 | 0.5351 |   33.54 |     354.87 | 17 September 2008, ribusn massa Dewan Adat Papus metskukan —c—---um-—-.“..- penembakan Opinus Tabuni pada peringstar har |
+
+### gambar3_degrade_sedang.png (Ref: gambar3.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      7.90 | 0.3314 |   33.82 |       0.00 | . Meski demikian, sangat sulit menyembunyikan kekagetan sesjat, e dlam vk dua arau i decl ke Winston menolongaya bangun, |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.94 | 0.1623 |   88.53 |       3.12 | Soe Wmﬁu;nﬁ s *a Wl %m T e e & eaoik kertas vanp dil IpAR memoe) s AR i il o i an vang dimlisikan d L SR                 |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     19.17 | 0.6988 |    5.88 |     341.76 | Mesk: demikian, sangat sulit menyembunyikan kekageran sesaat, karena dalam waktu dua atau tgs detik ketika Winston menol |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     16.77 | 0.2869 |   34.71 |       3.96 | lasena dalam aleu du asau sigs dedk ketika Winston menolongnya. bangun, gadis iru menyelipkan sesuacu ke gngannya, Jelas |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     10.33 | 0.5989 |    5.15 |     352.58 | ~ Meski demikian, sangat sulit menyembunyikan kekagetan sesaat, karena dalam waktu dua atau ugs detik ketika Winston men |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     18.20 | 0.6414 |    6.62 |     339.59 | Mesk: demikian, sangat sulit menyembunyikan kekageran sesaat, karena dalam waktu dua atau tga detik ketika Winston menol |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     18.31 | 0.6586 |    8.09 |     340.42 | Mesks demikian, sangat sulit menyembunyikan kekageran sesaat. larena dalam waktu dua atau uge detik ketika Winston menol |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     17.82 | 0.5488 |   93.24 |     294.50 | e @t on mei SR s e e di el i muke s sencing e el                                                                         |
+
+### gambar4_degrade_sedang.png (Ref: gambar4.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      7.91 | 0.3725 |   58.46 |       0.00 | Winston mem bantunya berdiri. Seri wajah gadis itu sudah mulai %M ali, dan dia kelihatannya sudah banyak membaik. =~ %‘% |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.63 | 0.1130 |  100.17 |      10.64 | Caale i e R banon Ravd sl Ui Gl C demmaaiailn e SNMAAT S USIGath. Ukdl VY AR M R S s R n dQ srnihe J&iﬂ%g‘g':?t:@iyf{ i  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     24.19 | 0.8340 |    1.84 |     435.52 | Winston membantunya berdin. Sert wajah gadis itu sudah mulai kembali, dan dia kelihatannya sudah banyak membaik. “Tidak  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     17.33 | 0.2356 |  100.00 |      10.00 |                                                                                                                          |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     11.02 | 0.6991 |    2.18 |     387.66 | Winston membantunya berdiri. Seri wajah gadis itu sudah mulai gembali. dan dia kelihatannya sudah banyak membaik. “Tida  |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     23.43 | 0.8095 |    6.03 |     408.89 | N\ naton membantunya berdine Sen wajah gadis 1ta sudah mular tembalt, dan dia kelihatannya sudah banyak membaik “Tidak   |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     22.82 | 0.8189 |    2.85 |     432.62 | Winston membantunya berdin. Sert wajah gadis itu sudah mulai kembali, dan dia kelihatannya sudah banyak membaik. “Tidak  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     21.79 | 0.6907 |   19.43 |     347.12 | Winweon mombantanya berdim Ser wigah gadis it sidub mlie gombah, dan diw kelithatannva sudah banvak memibuik “Tidak apn  |
+
+### gambar5_degrade_sedang.png (Ref: gambar5.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      7.87 | 0.3826 |   57.72 |       0.00 | - Peamiliranny yang radi datang lag: barangkali gadis iu bukan anggora Polisi Pikiran yang schenarnya, wecapi kalau beg  |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.53 | 0.1043 |   77.30 |       4.57 | e T W B B TR Tkl —m,;\g,{% Lo e AR BN B e e e L e '4‘6 " - KPR TR nar - . e LB il e e itk e b e w&wﬁ% L T e M oy o ST SR |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     26.35 | 0.8474 |    6.66 |    1049.87 | Pemikirannva vang adi datang lags barangkali gadis iy bukan AngROU Polisi Pikiran vang sebenarnva, tetapr kalau begitu.  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     17.25 | 0.1964 |   97.07 |       9.30 | sl sampl i e, o i skl vt ek ek                                                                                           |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     11.04 | 0.7115 |    6.56 |    1082.48 | Pemikirannya vang radi datang lagi: barangkali gadis iy bukan snggow Polisi Pikiran vang sebenarnva, terapi kaleu begivn |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     25.56 | 0.8073 |    6.76 |    1071.31 | Pemikirannva vang radi datang lagi barangkali gadis wu bukan anggow Pobwi Pikiran vang sebenarnva, tetapr kalau begiou.  |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     25.74 | 0.8419 |   31.79 |    1047.33 | m“ndldum'b-w”“* *hhl‘&lnnmmv‘.ww*“ JUSITU Mata-mata amatie WI"WM‘M. Winston siduk sha *-mpuhumu.hnmnnﬂnin.hhwh” Winston  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     24.51 | 0.6902 |  100.00 |     597.37 |                                                                                                                          |
+
+### gambar6_degrade_sedang.png (Ref: gambar6.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      8.68 | 0.3680 |   84.20 |       0.00 | Su " L !t aﬂ \ﬂ,"} "am?f;}sfﬁﬁf ‘ m p!syfﬁ"w *erg ’3 &.“c ’hfwwiw e “ﬁawN ; *9 S i ’;séésww y' n ¢ 3h G eﬁn,m,,,« o ;;’; |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.78 | 0.1596 |  206.79 |       5.72 | et B v %“%%‘a%@wg%w,}wﬂuh e %x : %‘@éi‘*‘%ﬁ’@;ﬁfwﬂ;,‘»ﬂ & meniadi worga neégar . S G anian g-Maup! va, Wil SN DBIYSANG [ |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     22.39 | 0.6819 |   28.44 |     523.08 | hatinya menentang segalo kediktatoran yang ado di Oceania, terang-terangan. Waiar, sebab Polisi Pikiran, teleskrin, dan  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     13.77 | 0.1897 |  370.93 |      32.01 | - e ; %w”““»@%»m% k ﬁww@%ﬁf%%&%éfgwﬁwﬂgﬁ ok o %7%%&%%““ ho wg@w«%@%@%w <l as%&“gé,% S G T o %f»ﬁtﬁﬁﬁw'\ - B et gt ‘“‘(t& |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      8.50 | 0.4346 |    2.05 |     516.21 | Sepanjang hidupnya, Winston berusahe menjadi warga negare budiman dengan mematuhi setiap aturan Partai meski lubuk hatin |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     18.55 | 0.6369 |    3.16 |     524.61 | Sepanjang hidupnya, Winston berusahe menjadi warge negare budiman dengan mematuhi setiap aturan Partai meski lubuk hatin |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     22.03 | 0.6753 |   38.55 |     518.60 | budiman dengan mematuhi setiap aturan Partai meski lubuk hatinya menentang segalo kediktatoran yang ado di Oceania, tera |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     22.37 | 0.5227 |  100.00 |     591.01 |                                                                                                                          |
+
+### gambar7_degrade_sedang.png (Ref: gambar7.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      7.95 | 0.3645 |   49.78 |       0.00 | L Sebelum sk mengapatian penghargaan, sk termasuk 181 VN6 nggak terialy menonjol di sekolah itu karena sku 1882K PUNYa k |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.98 | 0.1000 |   83.84 |      58.77 | P e - e - e R S Gl s ’ﬁ““'¢&~a”"£=*“ GO M-<~(V, L A PR Rk SEASLT R s i s St e Srs l':!::‘»,‘;':‘;ig.‘"}-:’Q‘::u;,-v s >M |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     23.86 | 0.8599 |    3.49 |     675.32 | ke M‘::b:;:: nakU mendapatkan penghargaan, aku termasuk BRak terlalu menonjol di sekolah. Itu karena aku nggak punya k   |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     17.18 | 0.1966 |   88.76 |      69.39 | ~ Banvak orang yang bilang kalau judul Kimi-kage Sou itu 48 ilannya sama sekell Hanyo ads bungs yan dlketinglan.         |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     11.49 | 0.7246 |    4.15 |     675.69 | 4 m::b:;:: n"‘U mendapatkan penghargaan, aku termasuk B8ak terlalu menonjol di sekolah. Itu karena aku M8k Punya keahlia |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     24.89 | 0.8555 |    1.97 |     663.97 | Sebelym aku me ndapatkan penghargaan, aku termasuk WOAS yang nggak terlalu menonjol di sekolah. Itu karena aku ngeak pun |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     23.52 | 0.8693 |    2.07 |     670.09 | o $ebelum aku mendapatkan penghargaan, aku termasuk $reng vang NgRak terlaly menonjol di sekolah Itu karena aku g8k pun  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     22.92 | 0.7723 |   16.05 |    2461.37 | > / SONE YANE negak teriuiu menonjol di sekolsh. ity karens dh , 880%k punye keahlan tertenty dan nggak terlaly suka bel |
+
+### gambar8_degrade_sedang.png (Ref: gambar8.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      8.04 | 0.3475 |   78.58 |       0.00 | 's B . Giagal ~’~ - aku je . ’i" ;W srek ter = i nominasi / s@g eﬁ&éﬁ il i i lomba %W i dunia novel novel yang %z%fha Di |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.60 | 0.1294 |  116.97 |       4.50 | L - < aom Keﬂ..-,g; %”‘“& erek terbesar di dun ilas ta, cuman sedikit . diad e ool o e » ‘t& gsa s '*“i’,«/ al: 26 ey, “ |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     20.97 | 0.8583 |    0.82 |     458.20 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     16.65 | 0.2215 |   82.70 |      37.79 | Aku kaget waktu aku Jadi nominasi. lomt an. Kenyataan Ay kaget wak %lgumamvetrvng e A = rdx 2 cuman i . w%%w%é?*;mﬁfgw   |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     11.50 | 0.7130 |    1.48 |     456.44 | %’%ﬁ Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan ba |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     21.99 | 0.8472 |    1.15 |     455.78 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     20.36 | 0.8497 |    0.49 |     454.82 | Aku kaget waktu aku jadi nominasi lomba novel yang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     20.00 | 0.7770 |    5.60 |     477.59 | Aku kaget waktu aku jadi nominasi lomba novel vang diadakan oleh merek terbesar di dunia novel ringan. Kenyataan bahwa a |
+
+### gambar9_degrade_sedang.png (Ref: gambar9.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      8.09 | 0.3542 |   65.56 |       0.00 | MM?W@ bagian terluar et Velingh terletak di d ermukaan danau ol i 3 e alik pepolionan ¥ S0 1 bk bisamelifat perm g di b  |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.91 | 0.1733 |   71.19 |       4.22 | . Pemandanpannya ¢ sangat indah. Tempat ini “*n%%\& R AR R e e e e : yang membentang di balik pepohonan yang lebat. Bag  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     20.31 | 0.8427 |    4.35 |    1133.82 | Pemandangannya memang sangat indah. Tempat mi terletak di dekat bagian terluar Aincrad, sehingga kami bisa melihat permu |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     16.51 | 0.2707 |   78.23 |       8.76 | (= ulat peulaan danau yang berklaan dant Jiogle- / membentng dibalik pepohonen yang lebt Bagl . bami yang biasanya mengh |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     12.56 | 0.7231 |    4.48 |    1142.07 | 5 Pemandangannya memang sangat indah. Tempat i terletak di dekat bagian terluar Aincrad, sehingga kami ~ bisa melihat pe |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     21.13 | 0.8043 |    6.15 |    1133.32 | Pemandangannya memang sangat indah [empat mi terletak di dekat bagian terluar Aincrad, sehingga kami bisa melihat permuk |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     19.86 | 0.8247 |    5.76 |    1131.04 | Pemandangannya memang sangat ndah. Tempat i terletak di dekat bagian terluar Aincrad, sehingga kami bisa melihat permuka |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     19.41 | 0.7174 |   17.54 |     959.01 | Pemandangannva memang sangat mdah [ empat wrletak di dekat bagian werluar Amorad sebingga kass bisa melthat permukaan da |
+
+### gambar10_degrade_sedang.png (Ref: gambar10.jpg | Tingkat: sedang)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      8.00 | 0.3737 |   34.97 |       0.00 | . Aku sangat setyju. Rasanya sudah lama aku tidak merasakan kepuasan dalam memenuhi kebutuhan dasar, Aku menyeruput teh  |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.36 | 0.1373 |   88.11 |       4.33 | BRSe L R TR R TR e ¢ PRGN e R S S e L e e e W e T T TR TR WA §f§~5§i*5;§§«§~§g - ;,'4. g‘**g"l}**:; T R b D s e s e EEs  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     23.09 | 0.8595 |    2.45 |     469.66 | Aku sangat setuju. Rasanya sudah lama aku tdak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh bera |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     17.04 | 0.2231 |   39.69 |       8.57 | / Aku sangat setuju. Rasanya sudeh lama akn tidak merasakan kepuasan dalam memenuhi kebutuhan dasar, Aku menyeruput teh  |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |     12.16 | 0.7297 |    4.20 |     470.74 | Aku sangat setuju. Rasanya sudah lama aku tidak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menyeruput teh ber |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     23.95 | 0.8389 |    4.90 |     464.63 | Aku sangat setuju. Rasanva sudah lama aku udak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh bera |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     22.89 | 0.8662 |    5.77 |     467.65 | Aku sangat setuju. Rasanva sudah lama aku tdak merasakan kepuasan dalam memenuhi kebutuhan dasar Aku menveruput teh bera |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     22.34 | 0.7448 |   16.08 |     529.84 | Ake sangw setgu Rasanva sudah lama aku tielak merssalan kepuasan dalam memenuhi kebutuhan dasar Ake menverupwt teh berar |
+
+### gambar1_degrade_berat.png (Ref: gambar1.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      6.71 | 0.0725 |   86.08 |       0.00 | g s e S : wﬁwﬁvw%ﬂgﬁ&@%% . @wm%m;ﬁg%%mw it ey s . &W@W G AR - . ég«d ﬁ%ﬁ%ﬁgﬁﬁwgﬁ = %"%ﬁ*%ﬁégﬁﬁﬁ@& « %m i 5;% s @@g@éﬁ}‘ﬂ |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     11.31 | 0.0421 |   90.11 |       2.26 | R T - e Wgﬁ%@ = o e e e e e * @ e !"m&(-,»,:tu'{'f.,m ».xf:x R ;‘.‘,_W,,,ﬂ,:k *‘g«w» ¢ . e sy T e e B0 e et e »J“««‘HVJ  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     14.11 | 0.1381 |   91.33 |     390.18 | Bevderbiseo e e G e Y e e e e e e A e Sl . i s st A / e et e Do B do vt S .. . . . Smanmdrs. . - Bh e e s e B o e e s oo |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |      7.87 | 0.0281 |   95.97 |      11.91 | e = s e e s e s s e e . . s fe e e L e e o e ma s                                                                        |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.54 | 0.1064 |   92.29 |     404.79 | O . L o e s e kgm@«%ﬂ@w&%@%f%f o esass e i e e Wﬁ‘%@%” i @% M e e S eS/ g&w‘fﬁ%& ey ’@%" el e e S S G e u't”»~ :3}, ,,;% |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     15.05 | 0.3157 |   87.57 |     387.69 | s i e %w"" e ion B s et maa o e %@ﬁ‘ g , i i V@J aRg o e b %WW , e i e St e e i S s i i i G i e i i . S o o ot AL N @ &  |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     15.52 | 0.3465 |   91.77 |     388.95 | s b e &W ﬁd mmmww s b Ao e RS B B, e o e o s s Wl e PR S ST K TR i s Tl ey R st isionss b ek XS R B i U A S RN eaman o m |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |      8.20 | 0.0348 |   87.22 |     401.92 | e Qi Ll gﬁ:\"/\‘fi’aiﬁ%ﬁ.ﬁi; ﬁ,ﬁgwﬂw’%&w&%ﬁ o . xﬂa“w . . 0 . . i‘;&%&ﬂ%‘}gﬁgGi%wwi&wﬂwé;%{ﬁw‘”?\*ﬁ?’*@ﬁéﬁ e Lo o o L L  |
+
+### gambar2_degrade_berat.png (Ref: gambar2.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.09 | 0.1753 |   91.68 |       0.00 | shst domonstrust ke DPRS st pengunghapan petsky St Varons ! Lapunga Spp, Womeoa. A                                       |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |      8.14 | 0.1649 |   94.37 |       3.92 | ﬁ ﬁ%&“"?&ﬁgﬁ&%%mww = g s The, Wkl Rnius 1 Hementreditth Watidon. Wkt                                                     |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     14.17 | 0.5139 |   50.67 |     205.04 | 17 rptember 2008 i mmena Dawan Adst Pagus swiskuxan m demestrast &¢ UPHS mesess Peugayghapan petas *wunmum Prdme wiermos |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.58 | 0.1752 |   77.11 |       2.73 | 4 Sepiuenhes BE0R, b s Devons ks Vo mlabonin. Trined nterniaienal 31 Labanges Sty Wamens Sl il Ageonis 2948 ) Winsres. D |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.57 | 0.4185 |   55.94 |     204.67 | 17 urptember 2008 ihuun s Devean Adat Pagus swelakukan s damenstrisl x¢ UPUS meswssg penginghapsn petaky posomiaae Optou |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     13.61 | 0.4481 |   54.71 |     213.58 | 17 rptember 2008 i mpma Dawan Adst Pagus swiskuian sm domenstrast w6 DPHP adesasmmg pengurgiapen prlady poasmeabae Opanu |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     14.08 | 0.5011 |   56.79 |     204.43 | 17 urpber J0GB (uam s (v Adat Pagus seistunsn s Semenstras 2 DPUP menussu pengunghopas petets pomoms Sahar Opinus Teluss |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     13.77 | 0.4292 |   73.32 |     387.70 | 17 et SO0 e mams Derecyn Adas Pagris ks Wy SeMOAMUIEE an UPBY menuate senganghoapes petets sotabae (Openss Tabuts jads j |
+
+### gambar3_degrade_berat.png (Ref: gambar3.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.41 | 0.0879 |   87.79 |       0.00 | Ll e R R G onnos inkais Ron S g e e il Soasn i o ng ol donpinl Redi o s o e et S e A o & s s i o g s e 13 il AN PR       |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |      9.91 | 0.0668 |   90.44 |       8.09 | : W%’i‘%?‘f‘ﬁ%wé‘%ﬁf&ﬁi S sﬂhﬁ,%%ﬁ%@y%?*%wWVW* o ‘sﬁ“**»;jw e Rl b g o e i s%@am”izﬁagw@wf’f\*u*;iﬁ sl el ‘w“»‘«‘««ﬁ? /N |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     17.34 | 0.3866 |   89.12 |     292.77 | et i st g e i, Wisites gy o e, % AT SRt RIS e, e S S gy N 5D SR UG MR, e B e sl e e g Soeon s shadl                      |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.22 | 0.0538 |   93.68 |      12.48 | ﬂ*?‘w;%“* P - i . e o ?éﬁ"ffiﬁéﬁi%%?ﬁ% Ioessiasthuin el ;aaﬁ“}?gﬁi&i‘;?{m;gy“igyy»"’%Qﬁ%@%@wgf@%g@? \W{W@%aﬂ%m%@%f%m&v;@ |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      6.43 | 0.2006 |   88.24 |     300.78 | o o, N, S K DR i e dedioun dssman g, ps g Wk o . K S et i sty Wiapm memadiion o ham e s 4 s e i i i,                     |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     17.19 | 0.5244 |   83.53 |     290.14 | s M e s st bt Sbagaan e, / %“@W s e e e s, el Mﬁﬂﬁﬁmw e s oy, vl S K gegnae. s, S ioen. dspgin o, pasis g Yol i Netthn g |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     17.47 | 0.5326 |   88.24 |     291.65 | e dms. i i s g o auion Wiaiten g . B SIS s AL (SR SRR LG MRS et dis ol i ol et e aahiasil, W o gms i ot b e e            |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     15.45 | 0.2703 |   79.41 |     294.60 | me«r b g T e RS e e, e i e et i Dieres itk ku e e e s e / = e gdien, anLas susinh, Seetis sl hoadl M*"*:”**‘*f*g”““ / g  |
+
+### gambar4_degrade_berat.png (Ref: gambar4.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.35 | 0.1093 |   84.09 |       0.00 | o e e e L et SR IR S e e T e e f Snaon mem banbun: berdin. Ser i wilah Rl L o T ads it sudah malii % l%i‘gx}%dwgiuﬁg‘%   |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.07 | 0.0743 |  150.25 |       3.28 | A el %’:%ﬁ% % mﬂ@sw%ﬁ\ 10 e ;,k“f w«gam«q”n e . i . 24 o ,w*«, £ Lt ng ~’“£v:» .;.,, a0 *&Ln" «ee,»‘ o sit\,é*};‘??‘“ ik |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     20.20 | 0.5051 |   14.24 |     442.20 | Wiaon mémbantanys beedinn. Sert wajah gadis itu sudih madii yembali, dan dis keliharannys sudab banvak membaik. ; “Tiduk |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.74 | 0.0619 |  203.02 |       9.28 | e o e L wé%i’% 1555? e *}%& ¢ \gs'(ﬁm"u . i@%@w S ey *ﬁ%»ﬁgﬁ;?%gq,uf ;W «K»g>”f§w%?§ﬁ% - ﬁ%% . %g‘ﬂm 2)-”5"?’:“‘:)'\‘\3‘ |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.06 | 0.2993 |   72.19 |     468.45 | Afron mémbantanya berdin. Sert wajah gadiv ity sudil melai W dan dis keliharannya sudah banyak membuik. “ W nﬁi&f %ﬁﬁﬁg  |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     19.95 | 0.6512 |   16.75 |     439.20 | Wiaron mémbantunya bercdin. Sert wajah gadiv ita suduh mulii Lembalt, dan din kelthamaanya sudab banyak menbalk. “Tiduk  |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     20.74 | 0.6738 |   14.07 |     440.70 | Wharon membantanya beedin. Sert wajah gadis 1ty sudah mulai gembati, dan din kelthatannya sudab banyak menbalk. “Tidak a |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     16.80 | 0.4535 |   48.58 |     402.41 | “ggf‘&wsgugé ﬂ’sﬁ‘ﬁ%’uﬁ?f!}%& bardie, et walgh g,g:jyz sy Sudal meln dembak, dan din hebtharenuave sadab banvah smembull |
+
+### gambar5_degrade_berat.png (Ref: gambar5.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.31 | 0.1150 |  123.01 |       0.00 | e L ,4‘* sw'w;ww%iw,% B bt an»“ e thdtiive, 1 ,uiw»wj«hx e . SET ke Upb o e &“\f\,‘gi. gl e s m‘;;x%, s e fioi i “1{1“‘. |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.04 | 0.0582 |   97.68 |       4.52 | 7“,@” S y,; e e /“)ﬂ’.ﬁ‘,‘ e 12’«« www,« fe, — m,wnm Nk Wﬂwﬁﬂw‘ . e ‘“”‘AWH“‘ @y 4 .,‘, s s G e Gl Fakd w“{‘hﬁag"» %{W;‘ |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     22.52 | 0.5484 |   49.85 |     625.88 | sagon Polis Pikran veng whenarive, ommpr Laden begin, do bevaps bama gadis see wdi sudeh memendangiava, LTy N— sudah sa  |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.91 | 0.0466 |  101.51 |      10.99 | . . el it vl P . T - Mf%jf«%fﬁ . %%@ ”’31*5\;,*&9 ~~¢{43M‘i¥@\rv” L %fu;ffsfi g i D %ﬁ%»@%@%éﬁ S b L - . - L bk eu e Gl  |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.10 | 0.3242 |   82.64 |     625.81 | sudsh sumpar Bime enenit. dun mungkin sckab wajsh *‘M %Wﬁ empat wenum ey dalam jarck paneay ddnben. bl paling romch suds |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     23.14 | 0.6874 |   51.87 |     630.73 | Pemilazannys vang vadi duvang loggh basenghali gustls e buban sgoss foba Pikran veng whenarnva, wetapt kitew begion. e e |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     24.39 | 0.7216 |   84.86 |     621.89 | Pemilaranmys vang ndi dasang g hesanghal gl e buke *MMMM&wmm* beaps ama gadis e Gk sudnh memandamginva. revaps b , “Whm  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     16.89 | 0.4704 |   57.11 |     568.82 | - Bemibaeameyn vang el desang b basangioal gl ua i%;ma . hggons Pobu Plisa seng whoosm, gt e Besie, v%»g et At Bl vene p |
+
+### gambar6_degrade_berat.png (Ref: gambar6.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      6.32 | 0.1275 |   81.67 |       0.00 | Sovatan s N Bl i {E:m¢m§»:@7¢‘\sg";\fﬂ‘,§~g‘;§;%;”i&%ﬁ@%}ikﬁ}ziyVV3,2> e e el L s e el B T e i e e e L e e e e e KR RUTH |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.93 | 0.1006 |  213.43 |      12.77 | kol S S L e s AL LB G S e S L e e L R e e B e ﬁ%%&ﬁ*’?%%w%ﬂ*%‘;V“f‘“%};w e ;;@ggx&% L ﬁw;ﬁﬁg{m#tg»s*u@ww%“*'rf-«,:e::w;} |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     16.37 | 0.2859 |   78.36 |    1120.02 | L . = oh < S e ‘:%,3@2' ~ membuot Bung Besar, pemimpin Oceanio, mm . S sonaenens. Qoeanin dawin 1504 aloioh dunia mUsREE |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |      9.24 | 0.0679 |  415.64 |      11.40 | . %%%wm%%%%“@ - . Mw“@w&éfﬁ»‘ﬁ%ﬂ?’@%%% . mxf%& e L e, Wing) . . «,ﬁ*wﬁ}?“‘*%* M%%W@ﬁ@wﬁ%wf wﬂ&wﬂiﬁ’%%%%% . Dol t*«wmww‘w |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.21 | 0.1967 |   41.07 |    1117.25 | ~ Sepanjang hidupnya, Winston berusohe menjadi worgs negare ~ budiman dengan mematuhi sefiop aturen Partai meski lubuk ~ |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     15.34 | 0.4141 |   81.04 |    1113.18 | . SepaniuniMduchs Vo b 's“ e hotima meneovg segels idiions: jang o f Otsonle, ~ di mono-mana. Oceania dalam 1984 odaloh  |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     17.07 | 0.4660 |   94.31 |    1116.82 | $iOceonio, artinyedipsbudeb. 1 & £ iF e Iy L                                                                             |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     13.98 | 0.1412 |  146.92 |     525.90 | - Vot SRR P ; i . R S el S ; : ‘ : s -y . q‘mﬁﬁ-ﬂ&ﬁ dimon de s e LA iy G e - .. 0 L U MenerOng e e s e ’”*gx;“f’»m;ﬂmw”* |
+
+### gambar7_degrade_berat.png (Ref: gambar7.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.45 | 0.1089 |  203.49 |       0.00 | AR T «3‘\’«% B %@s L .r@eg—«a’;fs*;;ﬂ”g‘w”i’g@?i”@ﬁi«,\‘q:*s@w, R iﬁaﬁ‘iﬁ‘;@ﬁv“ﬁ%ﬁ ’H'ﬂ*’3&:7Mwy{?e\;:{{#*%“f"gﬁ\”ﬁ;‘%ﬂg |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.40 | 0.0631 |  185.81 |      16.36 | . S i h e e ié‘%ﬁ;i - g,nlw*m"‘«,.,‘?*e"”‘*“' P . e g zv«%wmgﬁﬁ;“g@;m%g}%ﬁ;&;% ol G S e el gl L e SR e S e / P M&Mﬂg?"w  |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     20.23 | 0.5074 |   20.63 |    1533.98 | Sebelum U mendspathar L A A e . ndapatkan penghargess, aku tRematul Yang nggak terlalu menoniol di sekolsh Hlu karens ai |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.60 | 0.0495 |  291.92 |      16.68 | e ?fv%ﬁwiﬁfw}w Ry . ;“@%eﬁmmu i j&ﬁ%y@@éﬁ?f@www‘v%%w e . oltg vane e g;ﬁm;?‘xmw@xv”’r ""i«’dwwzy . o ﬁéﬁ;,m;r@;'p;».s;:s |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.39 | 0.3095 |   67.14 |    1530.32 | if a ‘.«A' sl & SR % ‘ . : ¥ : e "Wan tertanty dan nggok ter sl Fomikiiige ‘»i Bunya keanlign i Kimni-kage S hatisn, T8B |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     21.14 | 0.6856 |   28.17 |    1524.24 | . Sebelym 8¢ mandaindis wieiban R o T endapatkan panghargess, aku termasuk i@% Y378 Nggak tertaiu menonjol di sekala     |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     22.03 | 0.7170 |   20.96 |    1529.41 | : 3ku mendapatken penghargasn, aku termasuk o NERak tertaiu menonjol di sekolah ity karens ske w PUNYS keanlian tertentu |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     15.32 | 0.4024 |   42.36 |     584.83 | L i fm&mw 3G mandopatien penghargeen, sk tormonss mﬂg YARG Pagak tertaly manonjel di sekoleh B karens B k PUnYe keaniia  |
+
+### gambar8_degrade_berat.png (Ref: gambar8.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.59 | 0.1008 |  156.67 |       0.00 | LS L e m“*f PR e - iﬂf@%‘*@? hd bl kv oo L s ;;?g’i?*m L ,«;« 8R = *" . o Lo s "ﬁxff’ﬁ%?@gﬁ‘m.g, .g'\ m@ L e SR e e L AT |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.73 | 0.0747 |  133.94 |       5.83 | Jlt e L e w msg‘f%‘gﬁg%@%% 4 w;g% o g bl 4oaku - . aww{%%fw i @‘é&#yz‘m b 4@ « S R %@é& M i i?%&fﬁi ";E“g?‘i’%ww%”): ;ﬁ‘ |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     18.01 | 0.4506 |   24.71 |     500.76 | sﬁ% kaper wakty sku jedi nominasi lomba novel vang *&%&Efg@ W marek rerbesar o dunes novel fingan. Kenyatasn %@W ﬁamﬂ%@g |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.14 | 0.0565 |  235.42 |      10.53 | www‘wﬁ&»ﬁa@ﬁg“&wﬁﬁ%ﬁ%ﬁwﬁﬁ%% W Yelg . v wEll aky e 2o s s ?\i‘@“,—\“i}?&r@}‘wk:éﬁﬁ"‘lﬁat:’l";\l“»:»‘«"if};i—,:“-»j4:i‘:l: |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.26 | 0.2649 |   65.24 |     498.15 | j@w~ j&s wekiu asku jadi sominast lomba novel vang - i e e . B0 W ugon. / / Buhws aku menang juge nged uman oG G e Jugs  |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     18.51 | 0.6316 |   31.63 |     494.12 | M%fs kaper wekiy sku jedi nomunasi lomba novel vang Zj‘, W& ssarek chasgr of durig novel ringan. Kenyataen ' 5&@%%3@% me |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     18.99 | 0.6538 |   21.91 |     497.18 | m kager waktu sku jadi nominast lomba novel vang diadakan pish merek terbesar di dunia novel ringan. Kenyataen bahwa ak  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     13.86 | 0.3012 |   51.57 |     423.46 | / B ks Gnlniake Jedt nominast lomba novel veng a6 h el terbater di dupis noved dingan. Renystaen Pt dan i bungee kavana  |
+
+### gambar9_degrade_berat.png (Ref: gambar9.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.68 | 0.1002 |   82.71 |       0.00 | S P e SO e R L e e e . Temancangann e e i s s R ngat mdal. Tempat o ’?»‘;}g;@ F rlpeal L”‘"w»»‘,’a“,‘»» Goneer L e e e   |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.92 | 0.0921 |   78.36 |       4.29 | @sﬂ- lnncnaannva men B e o e “’w\m—ﬁ»r@;ﬁﬁ;« o e Sita s Ty 1 o ey B s A0 L P e e ,u' % - ~«ﬁ“§‘?‘*ués,,aa” 05 e - e el T |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     17.54 | 0.4525 |   29.45 |     460.71 | ?mm%aﬁgsﬂmﬁw memang sangs! mdeh. “ng Gk wmletk di dekat bagian terluar Aincrad, sehingga ke bise melihat permukaan dan   |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.06 | 0.0673 |  161.08 |       7.50 | . “”%ozwgegéﬂ’f’;é&%&ﬁ%‘?f @;Miwmaﬁw&‘mwmﬁ%%‘»%%%”’*‘?Wf*(;% z%;‘%ﬁﬂ%‘w%*“fan,{g%g s e - o A L "(%_{m‘ - - . ﬁ&%ﬁ%é‘imﬂm |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.47 | 0.2675 |   76.18 |     436.15 | . Pemandangannya memang saagst ndab. Tempat au ;%@%@wm permukaan danau yang berkilawan dan lngit e veag biasenva wenghab |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     18.19 | 0.5890 |   40.85 |     472.33 | *’*“ - Pemandangannya memang sanget mdah. Tempat i di dekat bagian terluar Aincrad, sehingga ki %W melihat permukasn dan |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     18.71 | 0.6258 |   48.78 |     457.87 | % - Pemandanganoya memang sangat mdah. Tempat s bisa melhat permukaan danau vang berkilasan dan langs e vang biasanva m  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     13.05 | 0.3147 |   61.33 |     355.92 | / Povamdangsenve memang seuget mdeh. Tanpat oo ol i ek bagan wrluar Aduerad, sebingps Runt “‘mx pormikasn danan veng bes |
+
+### gambar10_degrade_berat.png (Ref: gambar10.jpg | Tingkat: berat)
+
+| Skenario / Pipeline                                                         | PSNR (dB) |  SSIM  | CER (%) | Waktu (ms) | Pratinjau OCR                                                                                                            |
+| :-------------------------------------------------------------------------- | --------: | -----: | ------: | ---------: | :----------------------------------------------------------------------------------------------------------------------- |
+| Input Asli (Tanpa Pipeline)                                                 |      5.51 | 0.1120 |  178.85 |       0.00 | - o R as mwepead . epieade S faoaaae e « s i s s oAy WCSEORE W 2 e Salilnil Lx B L e S e o u&twl,v“’ M e by e e € oif    |
+| Baseline Klasik: Global Histogram Equalization (GHE)                        |     10.65 | 0.0777 |  175.87 |       4.98 | - REt suaal sen Be ’*‘ B F‘¢\‘ﬂ? e %«w ratgan ke . a0 S h s alu 14%?&2,*&:4%’} T g ’;“L:"«Mu” e ek v L i Wv!‘\éf"’ﬂ*‘&«” |
+| Usulan Full (Denoise -> Gamma -> CLAHE -> Sharpen)                          |     19.11 | 0.5168 |   17.48 |     470.72 | Adn sebgju. Rasanya sudah lama sk tdak kepuasan dalam memenuhi kebutuban dasar Aks mesversput toh beraroma misterius. Ap |
+| Ablasi LOO: Tanpa Denoise (Gamma -> CLAHE -> Sharpen)                       |     10.58 | 0.0572 |   48.95 |       8.13 | R R e e e G Aly menvenspit teh berwroma misterius. Apakih s st dsjging Yang bar kumakan dan teh yang kuminin 28 el masa  |
+| Ablasi LOO: Tanpa Gamma (Denoise -> CLAHE -> Sharpen)                       |      7.64 | 0.3268 |   32.52 |     467.85 | - Abu seagm setyju. Rasanya sudah lama sk merasshan kepuasan dalam memenuhi kebutuban dasar. dast daging yang baru kumak |
+| Ablasi LOO: Tanpa CLAHE (Denoise -> Gamma -> Sharpen)                       |     20.23 | 0.6644 |   19.58 |     479.09 | - Aks sengin. Rasanva sudab lama aku ticdak keprasan dalam memenuhi kebutuban daser Ake memyeruput toh beraroma misteriu |
+| Ablasi LOO: Tanpa Sharpen (Denoise -> Gamma -> CLAHE)                       |     21.28 | 0.7139 |   49.65 |     467.66 | merssakan kepuasan dalam memenuhi kebutuhan dasar dary daging vang baru kumakan dan teh yang kuminum i adalah rasa yang  |
+| Ablasi Urutan: Gamma sebelum Denoise (Gamma -> Denoise -> CLAHE -> Sharpen) |     14.40 | 0.4114 |   38.99 |     415.95 | ks saepm setitle. Resanve sudeh lama sl Gded %ﬁ% dalam memenshi kebutuban duser ﬁ~ wemgmrapat el beraroma misterius, Apa |
