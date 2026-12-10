@@ -25,18 +25,18 @@ class StageState(TypedDict):
 
 PIPELINE: list[StageConfig] = [
     {
+        "key": "denoise",
+        "fn": denoise,
+        "label": "Denoising (Non-Local Means)",
+        "help": "Mengurangi noise pada foto dokumen sebelum penyesuaian kecerahan dan kontras.",
+        "params": [("Strength", 0.0, 30.0, 20.0, 0.5)],
+    },
+    {
         "key": "gamma",
         "fn": auto_gamma,
         "label": "Koreksi gamma otomatis",
         "help": "Mencerahkan gambar gelap berdasarkan brightness rata-rata.",
-        "params": [("Target brightness", 1.0, 255.0, 127.0, 1.0)],
-    },
-    {
-        "key": "denoise",
-        "fn": denoise,
-        "label": "Denoising (Non-Local Means)",
-        "help": "Mengurangi noise pada foto dokumen.",
-        "params": [("Strength", 0.0, 30.0, 10.0, 0.5)],
+        "params": [("Target brightness", 1.0, 255.0, 175.0, 1.0)],
     },
     {
         "key": "equalize",
@@ -44,7 +44,7 @@ PIPELINE: list[StageConfig] = [
         "label": "Equalization adaptif (CLAHE)",
         "help": "Menyebarkan kontras secara adaptif per tile.",
         "params": [
-            ("Clip limit", 1.0, 10.0, 2.0, 0.5),
+            ("Clip limit", 1.0, 10.0, 1.5, 0.5),
             ("Tile size", 2, 16, 8, 1),
         ],
     },

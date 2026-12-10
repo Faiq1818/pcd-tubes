@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 
-def denoise(img: np.ndarray, strength: float = 10.0) -> np.ndarray:
+def denoise(img: np.ndarray, strength: float = 20.0) -> np.ndarray:
     """Hilangkan noise dengan Non-Local Means (warna atau grayscale)."""
     if img.ndim == 3:
         return cv2.fastNlMeansDenoisingColored(img, None, strength, strength, 7, 21)

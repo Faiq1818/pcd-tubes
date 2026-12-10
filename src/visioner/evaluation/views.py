@@ -94,7 +94,8 @@ def render_evaluation_tab(order: list[str], state: dict[str, StageState]) -> Non
     active_pipeline = format_pipeline_label(order, state)
     st.caption(
         f"Pipeline aktif dari sidebar: **{active_pipeline}** "
-        "(mengikuti urutan, checkbox, dan slider di sidebar kiri)."
+        "(mengikuti urutan, checkbox, dan slider di sidebar kiri; dibandingkan dengan "
+        "**Input Asli** dan **Baseline Klasik: Global Histogram Equalization / GHE**)."
     )
 
     ram_sample = cast(DatasetSample | None, st.session_state.get("ram_sample"))

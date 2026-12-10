@@ -42,7 +42,7 @@ uv run streamlit run src/visioner/app.py
 
 Seluruh fitur tersedia di antarmuka Streamlit melalui 3 tab:
 1. **Demo Pipeline** — upload foto uji, atur urutan & parameter tahap di sidebar, bandingkan **Asli vs Final**, lihat hasil per tahap, dan unduh hasil PNG.
-2. **Evaluasi** — upload 1 gambar uji (atau pakai langsung hasil dari tab Generator Degradasi), jalankan evaluasi untuk pipeline aktif yang Anda pilih & atur di sidebar (urutan, checkbox, dan slider) dengan metrik **PSNR, SSIM, dan CER OCR**, lihat tabel hasil + pratinjau perbandingan visual di web, lalu unduh `hasil_evaluasi.csv`, gambar PNG perbandingan, atau paket `.zip` bila diperlukan.
+2. **Evaluasi** — upload 1 gambar uji (atau pakai langsung hasil dari tab Generator Degradasi), jalankan evaluasi untuk pipeline aktif yang Anda pilih & atur di sidebar (urutan, checkbox, dan slider) dibandingkan dengan **Input Asli** dan **Baseline Klasik (Global Histogram Equalization / GHE)** dengan metrik **PSNR, SSIM, dan CER OCR**, lihat tabel hasil + pratinjau perbandingan visual di web, lalu unduh `hasil_evaluasi.csv`, gambar PNG perbandingan, atau paket `.zip` bila diperlukan.
 3. **Generator Degradasi** — upload 1 foto dokumen bersih untuk membuat versi terdegradasi (*pixel-aligned*) di RAM agar bisa langsung dievaluasi atau diunduh sebagai PNG/`.zip`.
 
 ## Pemeriksaan Kode

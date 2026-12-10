@@ -18,6 +18,7 @@ from visioner.evaluation.report import (
     rows_to_csv_text,
 )
 from visioner.pipeline import STAGES, StageState
+from visioner.utils.baseline import global_equalize
 
 STAGE_SHORT_NAMES: dict[str, str] = {
     "gamma": "Gamma",
@@ -141,7 +142,7 @@ def evaluate_sample(
     max_dim: int | None = None,
     on_progress: Callable[[int, int, str], None] | None = None,
 ) -> EvaluationResult:
-    """Jalankan evaluasi PSNR, SSIM, dan CER untuk Tanpa Pipeline vs Pipeline Sidebar."""
+    """Jalankan evaluasi PSNR, SSIM, dan CER untuk Input Asli, Baseline GHE, dan Pipeline Sidebar."""
     degraded = _resize_max_dim(sample.degraded, max_dim)
     clean_img = (
         _resize_max_dim(sample.clean, max_dim) if sample.clean is not None else None
@@ -149,9 +150,10 @@ def evaluate_sample(
     gt_text = sample.gt_text.strip() if sample.gt_text else None
     ocr_enabled = not skip_ocr and bool(gt_text) and is_tesseract_available()
     pipeline_label = format_pipeline_label(order, state)
+    total_steps = 3
 
     if on_progress is not None:
-        on_progress(0, 2, "Mengevaluasi Input Asli (Tanpa Pipeline)...")
+        on_progress(0, total_steps, "Mengevaluasi Input Asli (Tanpa Pipeline)...")
 
     raw_psnr, raw_ssim, raw_cer, raw_ocr = _measure_image(
         degraded, clean_img, gt_text, ocr_enabled, lang, psm, lowercase_cer
@@ -167,7 +169,30 @@ def evaluate_sample(
     }
 
     if on_progress is not None:
-        on_progress(1, 2, f"Mengevaluasi pipeline ({pipeline_label})...")
+        on_progress(
+            1,
+            total_steps,
+            "Mengevaluasi Baseline Klasik (Global Histogram Equalization / GHE)...",
+        )
+
+    t0 = time.perf_counter()
+    baseline_img = global_equalize(degraded)
+    baseline_ms = (time.perf_counter() - t0) * 1000.0
+    base_psnr, base_ssim, base_cer, base_ocr = _measure_image(
+        baseline_img, clean_img, gt_text, ocr_enabled, lang, psm, lowercase_cer
+    )
+    baseline_row: dict[str, object] = {
+        "image": sample.name,
+        "pipeline": "Baseline Klasik: Global Histogram Equalization (GHE)",
+        "psnr": base_psnr,
+        "ssim": base_ssim,
+        "cer": base_cer,
+        "runtime_ms": round(baseline_ms, 2),
+        "ocr_preview": base_ocr[:120].replace("\n", " "),
+    }
+
+    if on_progress is not None:
+        on_progress(2, total_steps, f"Mengevaluasi pipeline ({pipeline_label})...")
 
     processed, elapsed_ms = _run_custom_pipeline(degraded, order, state)
     pipe_psnr, pipe_ssim, pipe_cer, pipe_ocr = _measure_image(
@@ -183,13 +208,18 @@ def evaluate_sample(
         "ocr_preview": pipe_ocr[:120].replace("\n", " "),
     }
 
-    rows = [raw_row, pipe_row]
+    rows = [raw_row, baseline_row, pipe_row]
 
     visual_name: str | None = None
     visual_png: bytes | None = None
     if include_visuals:
         visual_panels: list[tuple[str, str, np.ndarray]] = [
             ("Input Asli", _metric_subtitle(raw_psnr, raw_ssim, raw_cer), degraded),
+            (
+                "Baseline (GHE)",
+                _metric_subtitle(base_psnr, base_ssim, base_cer),
+                baseline_img,
+            ),
             (
                 "Hasil Pipeline",
                 _metric_subtitle(pipe_psnr, pipe_ssim, pipe_cer),
@@ -204,7 +234,7 @@ def evaluate_sample(
         visual_png = render_comparison_png(visual_panels)
 
     if on_progress is not None:
-        on_progress(2, 2, "Evaluasi selesai!")
+        on_progress(total_steps, total_steps, "Evaluasi selesai!")
 
     return EvaluationResult(
         image_name=sample.name,

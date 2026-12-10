@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 
 
-def equalize(img: np.ndarray, clip_limit: float = 2.0, tile: int = 8) -> np.ndarray:
+def equalize(img: np.ndarray, clip_limit: float = 1.5, tile: int = 8) -> np.ndarray:
     """Histogram equalization adaptif (CLAHE).
 
     Gambar berwarna hanya diproses di kanal luminance (LAB) agar warna tidak bergeser.
