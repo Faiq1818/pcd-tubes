@@ -1,0 +1,196 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="flowchart-visioner" name="Diagram Alir Aplikasi Visioner">
+    <mxGraphModel dx="3558" dy="1456" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="grp_pipeline" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#555555;strokeWidth=1;dashed=1;dashPattern=6 4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontFamily=Helvetica;fontSize=10;fontStyle=2;fontColor=#333333;" value="Pipeline Usulan (Urutan Default; Dapat Diatur di Sidebar)" vertex="1">
+          <mxGeometry height="528" width="565" x="220" y="544" as="geometry" />
+        </mxCell>
+        <mxCell id="n_start" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.8;fontFamily=Helvetica;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Mulai&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="120" x="52.5" y="111" as="geometry" />
+        </mxCell>
+        <mxCell id="n_input" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=18;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Akuisisi / Upload citra dokumen&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(atau Generator Degradasi: Gamma → Blur → Noise)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="58" width="300" x="210" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="n_config" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Atur urutan, aktivasi, dan parameter&lt;br&gt;tahap pipeline di sidebar" vertex="1">
+          <mxGeometry height="48" width="250" x="235" y="194" as="geometry" />
+        </mxCell>
+        <mxCell id="n_decode" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Decode citra ke format BGR&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(cv2.imdecode)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="48" width="250" x="235" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="d_valid" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Citra valid /&lt;br&gt;terbaca?" vertex="1">
+          <mxGeometry height="76" width="180" x="270" y="358" as="geometry" />
+        </mxCell>
+        <mxCell id="n_err" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=14;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Tampilkan pesan&lt;br&gt;error" vertex="1">
+          <mxGeometry height="48" width="165" x="30" y="372" as="geometry" />
+        </mxCell>
+        <mxCell id="n_init" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="current = citra input (BGR)" vertex="1">
+          <mxGeometry height="42" width="230" x="245" y="472" as="geometry" />
+        </mxCell>
+        <mxCell id="d_denoise" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Denoising&lt;br&gt;aktif?" vertex="1">
+          <mxGeometry height="72" width="180" x="270" y="574" as="geometry" />
+        </mxCell>
+        <mxCell id="p_denoise" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Denoising Non-Local Means&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(default: strength = 20.0)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="235" x="530" y="584" as="geometry" />
+        </mxCell>
+        <mxCell id="d_gamma" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Koreksi Gamma&lt;br&gt;aktif?" vertex="1">
+          <mxGeometry height="72" width="180" x="270" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="p_gamma" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Koreksi Gamma Otomatis&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(default: target brightness = 175.0)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="235" x="530" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="d_clahe" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="CLAHE&lt;br&gt;aktif?" vertex="1">
+          <mxGeometry height="72" width="180" x="270" y="826" as="geometry" />
+        </mxCell>
+        <mxCell id="p_clahe" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Equalization Adaptif CLAHE&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(default: clip = 1.5, tile = 8×8, kanal L)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="235" x="530" y="836" as="geometry" />
+        </mxCell>
+        <mxCell id="d_sharpen" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Penajaman&lt;br&gt;aktif?" vertex="1">
+          <mxGeometry height="72" width="180" x="270" y="952" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sharpen" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Penajaman Unsharp Mask&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(default: amount = 1.5, sigma = 1.5)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="235" x="530" y="962" as="geometry" />
+        </mxCell>
+        <mxCell id="n_result" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Citra hasil pipeline (current)" vertex="1">
+          <mxGeometry height="42" width="230" x="245" y="1096" as="geometry" />
+        </mxCell>
+        <mxCell id="d_eval" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Jalankan&lt;br&gt;Evaluasi?" vertex="1">
+          <mxGeometry height="74" width="180" x="270" y="1170" as="geometry" />
+        </mxCell>
+        <mxCell id="io_demo" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=16;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Tampilkan Asli vs Final &amp;amp; hasil per tahap,&lt;br&gt;unduh hasil final (PNG)" vertex="1">
+          <mxGeometry height="54" width="280" x="220" y="1296" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ghe" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Proses Baseline Klasik (GHE)&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;(cv2.equalizeHist kanal L LAB)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="52" width="245" x="530" y="1181" as="geometry" />
+        </mxCell>
+        <mxCell id="p_metrics" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Hitung PSNR &amp;amp; SSIM (vs Clean GT)&lt;br&gt;dan CER OCR Tesseract (vs Teks GT)&lt;br&gt;&lt;font style=&quot;font-size: 10px;&quot;&gt;untuk Input Asli, Baseline GHE, &amp;amp; Hasil Pipeline&lt;/font&gt;" vertex="1">
+          <mxGeometry height="66" width="245" x="530" y="1258" as="geometry" />
+        </mxCell>
+        <mxCell id="io_eval" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=16;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" value="Tampilkan tabel &amp;amp; perbandingan visual,&lt;br&gt;unduh CSV / PNG / ZIP" vertex="1">
+          <mxGeometry height="54" width="265" x="520" y="1350" as="geometry" />
+        </mxCell>
+        <mxCell id="n_end" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1.8;fontFamily=Helvetica;fontSize=12;fontColor=#000000;" value="&lt;b&gt;Selesai&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="120" x="300" y="1430" as="geometry" />
+        </mxCell>
+        <mxCell id="e_start_input" edge="1" parent="1" source="n_start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="n_input">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_input_config" edge="1" parent="1" source="n_input" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="n_config">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_config_decode" edge="1" parent="1" source="n_config" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="n_decode">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_decode_valid" edge="1" parent="1" source="n_decode" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="d_valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_valid_err" edge="1" parent="1" source="d_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="n_err" value="Tidak">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_err_end" edge="1" parent="1" source="n_err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="n_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="112" y="1450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_valid_init" edge="1" parent="1" source="d_valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="n_init" value="Ya">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_init_denoise" edge="1" parent="1" source="n_init" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="d_denoise">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_denoise_yes" edge="1" parent="1" source="d_denoise" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_denoise" value="Ya">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_denoise_no" edge="1" parent="1" source="d_denoise" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="d_gamma" value="Tidak">
+          <mxGeometry relative="1" x="-0.4" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pdenoise_gamma" edge="1" parent="1" source="p_denoise" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d_gamma">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="648" y="680" />
+              <mxPoint x="360" y="680" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gamma_yes" edge="1" parent="1" source="d_gamma" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_gamma" value="Ya">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gamma_no" edge="1" parent="1" source="d_gamma" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="d_clahe" value="Tidak">
+          <mxGeometry relative="1" x="-0.4" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pgamma_clahe" edge="1" parent="1" source="p_gamma" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d_clahe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="648" y="806" />
+              <mxPoint x="360" y="806" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_clahe_yes" edge="1" parent="1" source="d_clahe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_clahe" value="Ya">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_clahe_no" edge="1" parent="1" source="d_clahe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="d_sharpen" value="Tidak">
+          <mxGeometry relative="1" x="-0.4" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pclahe_sharpen" edge="1" parent="1" source="p_clahe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d_sharpen">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="648" y="932" />
+              <mxPoint x="360" y="932" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sharpen_yes" edge="1" parent="1" source="d_sharpen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_sharpen" value="Ya">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sharpen_no" edge="1" parent="1" source="d_sharpen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="n_result" value="Tidak">
+          <mxGeometry relative="1" x="-0.45" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_psharpen_result" edge="1" parent="1" source="p_sharpen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="n_result">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="648" y="1058" />
+              <mxPoint x="360" y="1058" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_result_eval" edge="1" parent="1" source="n_result" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="d_eval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_eval_demo" edge="1" parent="1" source="d_eval" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="io_demo" value="Tidak (Demo)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_demo_end" edge="1" parent="1" source="io_demo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="n_end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_eval_ghe" edge="1" parent="1" source="d_eval" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;fontFamily=Helvetica;fontSize=10;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_ghe" value="Ya">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ghe_metrics" edge="1" parent="1" source="p_ghe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="p_metrics">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_metrics_ioeval" edge="1" parent="1" source="p_metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;" target="io_eval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ioeval_end" edge="1" parent="1" source="io_eval" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=classic;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="n_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="652" y="1450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
